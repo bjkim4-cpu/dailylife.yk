@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>마음의 글 - 자유로운 글쓰기 플랫폼</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100;300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+            background-color: #ffffff;
+            color: #1d1d1f;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 80px 20px 60px;
+            margin-bottom: 60px;
+            border-bottom: 1px solid #e5e5e7;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            color: #1d1d1f;
+            margin-bottom: 20px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #6f6f77;
+            font-weight: 400;
+            letter-spacing: -0.01em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            margin-bottom: 80px;
+        }
+
+        .writing-section {
+            background-color: #ffffff;
+            border-radius: 0;
+            padding: 0;
+            box-shadow: none;
+            border-bottom: 1px solid #e5e5e7;
+            padding-bottom: 40px;
+        }
+
+        .writing-section h2 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: #1d1d1f;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            font-size: 1rem;
+            margin-bottom: 12px;
+            color: #1d1d1f;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px 0;
+            border: none;
+            border-bottom: 1px solid #e5e5e7;
+            border-radius: 0;
+            font-family: inherit;
+            font-size: 1rem;
+            color: #1d1d1f;
+            resize: vertical;
+            background-color: transparent;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-bottom-color: #1d1d1f;
+            background-color: transparent;
+            box-shadow: none;
+        }
+
+        textarea {
+            min-height: 320px;
+            line-height: 1.8;
+            font-size: 1rem;
+            padding: 12px 0;
+        }
+
+        textarea::placeholder,
+        input[type="text"]::placeholder {
+            color: #a1a1a6;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 16px;
+            margin-top: 40px;
+        }
+
+        button {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 980px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            letter-spacing: -0.01em;
+        }
+
+        .btn-publish {
+            background-color: #0071e3;
+            color: white;
+            flex: 1;
+            box-shadow: none;
+        }
+
+        .btn-publish:hover {
+            background-color: #0077ed;
+        }
+
+        .btn-publish:active {
+            background-color: #0064c3;
+        }
+
+        .btn-clear {
+            background-color: transparent;
+            color: #0071e3;
+            flex: 1;
+            border: 1.5px solid #e5e5e7;
+        }
+
+        .btn-clear:hover {
+            border-color: #0071e3;
+            background-color: #f5f5f7;
+        }
+
+        .posts-section {
+            background-color: #ffffff;
+            border-radius: 0;
+            padding: 0;
+            box-shadow: none;
+            border-bottom: 1px solid #e5e5e7;
+            padding-bottom: 40px;
+        }
+
+        .posts-section h2 {
+            font-size: 2rem;
+            margin-bottom: 35px;
+            color: #1d1d1f;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .post-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .post-item {
+            padding: 24px 0;
+            border: none;
+            border-bottom: 1px solid #e5e5e7;
+            border-radius: 0;
+            background: transparent;
+            transition: all 0.3s ease;
+        }
+
+        .post-item:last-child {
+            border-bottom: none;
+        }
+
+        .post-item:hover {
+            border-bottom-color: #1d1d1f;
+        }
+
+        .post-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1d1d1f;
+            margin-bottom: 8px;
+            letter-spacing: -0.01em;
+        }
+
+        .post-date {
+            font-size: 0.85rem;
+            color: #a1a1a6;
+            margin-bottom: 12px;
+            font-weight: 400;
+        }
+
+        .post-content {
+            font-size: 1rem;
+            color: #6f6f77;
+            line-height: 1.6;
+            max-height: 80px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 16px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-view,
+        .btn-edit,
+        .btn-delete {
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            border: none;
+            border-radius: 980px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+        }
+
+        .btn-view {
+            background-color: #f5f5f7;
+            color: #1d1d1f;
+            border: none;
+        }
+
+        .btn-view:hover {
+            background-color: #e8e8ed;
+        }
+
+        .btn-edit {
+            background-color: #0071e3;
+            color: white;
+            box-shadow: none;
+        }
+
+        .btn-edit:hover {
+            background-color: #0077ed;
+        }
+
+        .btn-delete {
+            background-color: #f5f5f7;
+            color: #a1a1a6;
+            border: none;
+        }
+
+        .btn-delete:hover {
+            background-color: #ffe6e6;
+            color: #d70015;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #a1a1a6;
+        }
+
+        .empty-state p {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(2px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: #ffffff;
+            margin: 5% auto;
+            padding: 50px;
+            border-radius: 0;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            border: none;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-title {
+            font-size: 2.2rem;
+            margin-bottom: 12px;
+            color: #1d1d1f;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .modal-date {
+            font-size: 0.9rem;
+            color: #a1a1a6;
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+
+        .modal-body {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #6f6f77;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin-bottom: 40px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .btn-close {
+            background-color: #f5f5f7;
+            color: #1d1d1f;
+            border: none;
+            padding: 12px 28px;
+        }
+
+        .btn-close:hover {
+            background-color: #e8e8ed;
+        }
+
+        .close-btn {
+            float: right;
+            font-size: 1.5rem;
+            font-weight: 400;
+            color: #6f6f77;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            margin-top: -10px;
+            transition: all 0.2s ease;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #1d1d1f;
+        }
+
+        .stats {
+            text-align: center;
+            padding: 32px;
+            background: #f5f5f7;
+            border-radius: 0;
+            margin-bottom: 30px;
+            border: none;
+        }
+
+        .stats-number {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #1d1d1f;
+            letter-spacing: -0.02em;
+        }
+
+        .stats-label {
+            font-size: 0.95rem;
+            color: #6f6f77;
+            margin-top: 8px;
+            letter-spacing: -0.01em;
+            font-weight: 400;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            h1 {
+                font-size: 2.4rem;
+            }
+
+            .writing-section,
+            .posts-section {
+                padding: 0;
+            }
+
+            .writing-section h2,
+            .posts-section h2 {
+                font-size: 1.6rem;
+            }
+
+            .modal-content {
+                margin: 20% auto;
+                max-width: 90%;
+                padding: 40px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .post-actions {
+                flex-wrap: wrap;
+            }
+
+            header {
+                padding: 60px 20px 40px;
+                margin-bottom: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>마음의 글</h1>
+            <p class="subtitle">자유로운 생각을 글로 표현하는 공간</p>
+        </header>
+
+        <div class="main-content">
+            <div class="writing-section">
+                <h2>새로운 글 작성</h2>
+                
+                <div class="form-group">
+                    <label for="postTitle">제목</label>
+                    <input type="text" id="postTitle" placeholder="글의 제목을 입력하세요">
+                </div>
+
+                <div class="form-group">
+                    <label for="postContent">내용</label>
+                    <textarea id="postContent" placeholder="마음을 자유롭게 표현해보세요..."></textarea>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-publish" onclick="publishPost()">게시하기</button>
+                    <button class="btn-clear" onclick="clearForm()">지우기</button>
+                </div>
+            </div>
+
+            <div class="posts-section">
+                <h2>나의 글들</h2>
+                
+                <div class="stats">
+                    <div class="stats-number" id="postCount">0</div>
+                    <div class="stats-label">작성한 글</div>
+                </div>
+
+                <div class="post-list" id="postList">
+                    <div class="empty-state">
+                        <p>아직 작성한 글이 없습니다.<br>왼쪽에서 새로운 글을 작성해보세요.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 전체 글 보기 모달 -->
+    <div id="viewModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">×</button>
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <p class="modal-date" id="modalDate"></p>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-buttons">
+                <button class="btn-edit" onclick="editPost()">수정</button>
+                <button class="btn-delete" onclick="deletePostFromModal()">삭제</button>
+                <button class="btn-close" onclick="closeModal()">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let posts = [];
+        let currentEditingIndex = null;
+        let currentViewingIndex = null;
+
+        // 로컬 스토리지에서 글 불러오기
+        function loadPosts() {
+            const saved = localStorage.getItem('mindWritingPosts');
+            if (saved) {
+                posts = JSON.parse(saved);
+                renderPosts();
+            }
+        }
+
+        // 글 저장하기
+        function savePosts() {
+            localStorage.setItem('mindWritingPosts', JSON.stringify(posts));
+        }
+
+        // 새로운 글 게시하기
+        function publishPost() {
+            const title = document.getElementById('postTitle').value.trim();
+            const content = document.getElementById('postContent').value.trim();
+
+            if (!title) {
+                alert('제목을 입력해주세요.');
+                return;
+            }
+
+            if (!content) {
+                alert('내용을 입력해주세요.');
+                return;
+            }
+
+            if (currentEditingIndex !== null) {
+                // 기존 글 수정
+                posts[currentEditingIndex] = {
+                    title,
+                    content,
+                    date: posts[currentEditingIndex].date,
+                    lastModified: new Date().toLocaleString('ko-KR')
+                };
+                currentEditingIndex = null;
+            } else {
+                // 새로운 글 추가
+                posts.unshift({
+                    title,
+                    content,
+                    date: new Date().toLocaleString('ko-KR'),
+                    lastModified: null
+                });
+            }
+
+            savePosts();
+            renderPosts();
+            clearForm();
+        }
+
+        // 폼 초기화하기
+        function clearForm() {
+            document.getElementById('postTitle').value = '';
+            document.getElementById('postContent').value = '';
+            currentEditingIndex = null;
+            document.querySelector('.btn-publish').textContent = '게시하기';
+        }
+
+        // 글 목록 렌더링
+        function renderPosts() {
+            const postList = document.getElementById('postList');
+            const postCount = document.getElementById('postCount');
+
+            postCount.textContent = posts.length;
+
+            if (posts.length === 0) {
+                postList.innerHTML = '<div class="empty-state"><p>아직 작성한 글이 없습니다.<br>왼쪽에서 새로운 글을 작성해보세요.</p></div>';
+                return;
+            }
+
+            postList.innerHTML = posts.map((post, index) => {
+                const preview = post.content.substring(0, 100);
+                const fullPreview = preview.length < post.content.length ? preview + '...' : preview;
+
+                return `
+                    <div class="post-item">
+                        <div class="post-title">${escapeHtml(post.title)}</div>
+                        <div class="post-date">${post.date}</div>
+                        <div class="post-content">${escapeHtml(fullPreview)}</div>
+                        <div class="post-actions">
+                            <button class="btn-view" onclick="viewPost(${index})">전체 보기</button>
+                            <button class="btn-edit" onclick="startEdit(${index})">수정</button>
+                            <button class="btn-delete" onclick="deletePost(${index})">삭제</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 글 보기
+        function viewPost(index) {
+            currentViewingIndex = index;
+            const post = posts[index];
+            document.getElementById('modalTitle').textContent = post.title;
+            document.getElementById('modalDate').textContent = '작성일: ' + post.date + (post.lastModified ? ' | 수정일: ' + post.lastModified : '');
+            document.getElementById('modalBody').textContent = post.content;
+            document.getElementById('viewModal').style.display = 'block';
+        }
+
+        // 모달 닫기
+        function closeModal() {
+            document.getElementById('viewModal').style.display = 'none';
+            currentViewingIndex = null;
+        }
+
+        // 글 수정 시작
+        function startEdit(index) {
+            const post = posts[index];
+            document.getElementById('postTitle').value = post.title;
+            document.getElementById('postContent').value = post.content;
+            currentEditingIndex = index;
+            document.querySelector('.btn-publish').textContent = '수정하기';
+            document.querySelector('.writing-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 글 삭제 (목록에서)
+        function deletePost(index) {
+            if (confirm('정말로 이 글을 삭제하시겠습니까?')) {
+                posts.splice(index, 1);
+                savePosts();
+                renderPosts();
+            }
+        }
+
+        // 글 삭제 (모달에서)
+        function deletePostFromModal() {
+            if (confirm('정말로 이 글을 삭제하시겠습니까?')) {
+                posts.splice(currentViewingIndex, 1);
+                savePosts();
+                renderPosts();
+                closeModal();
+            }
+        }
+
+        // HTML 이스케이프 (XSS 방지)
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 모달 외부 클릭 시 닫기
+        window.onclick = function(event) {
+            const modal = document.getElementById('viewModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // 초기 로드
+        loadPosts();
+    </script>
+</body>
+</html>
