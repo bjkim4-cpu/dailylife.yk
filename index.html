@@ -18,33 +18,27 @@ header{background:linear-gradient(145deg,#173c35,#56776a);color:white;padding:30
 .summary{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.summary div{background:#f6f7f2;padding:12px;border-radius:12px;font-size:13px}.summary b{display:block;margin-bottom:3px}.note{font-size:12px;color:var(--muted);background:#faf8f2;padding:12px;border-radius:12px;margin-top:14px}
 .route-search label{display:block;font-size:13px;font-weight:800;margin-bottom:8px}.route-search select{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font:inherit}.view-section[hidden]{display:none!important}@media(min-width:600px){.mainnav{grid-template-columns:repeat(3,1fr)}.mainnav-btn{text-align:center}}footer{text-align:center;color:var(--muted);font-size:11px;padding:20px 0}
 @media(min-width:600px){header{padding:42px 24px}.hero h1{font-size:44px}.wrap{padding-left:22px;padding-right:22px}}
-</style></head>
+.leaflet-map{height:390px;width:100%;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#e8eee9;margin:12px 0 8px;z-index:1}.map-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;font-weight:800;margin:8px 0}.leaflet-popup-content{font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;font-size:13px}.leaflet-control-attribution{font-size:9px!important}@media(max-width:420px){.leaflet-map{height:340px}}</style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+</head>
 <body>
 <header><div class="wrap hero"><div class="eyebrow">WINTER ESCAPE · JEJU ISLAND</div><h1>제주, 겨울의 여행</h1><p>2026년 12월 11일 금요일 — 14일 월요일 · 3박 4일</p><div class="chips"><span class="chip">아점 · 저녁 중심</span><span class="chip">하루 관광 2곳 내외</span><span class="chip">렌터카 이동 기준</span></div></div></header>
 <main class="wrap">
-<section class="panel dashboard" id="dashboard" style="margin-top:18px">
-<div class="eyebrow" style="color:#9a825c">AT A GLANCE · 4 DAYS</div>
-<h2 style="margin:4px 0 5px;font-size:22px">제주 전체 여행 동선</h2>
-<p class="sub">날짜별 경로를 색으로 구분했습니다. 각 날짜의 지도 버튼은 해당 날짜 경로만 엽니다.</p><div class="map-legend"><span style="color:#c18b4c"><i></i>1일차</span><span style="color:#5b8a70"><i></i>2일차</span><span style="color:#5286a0"><i></i>3일차</span><span style="color:#8a75a8"><i></i>4일차</span></div>
-<div class="routeboard">
-<div class="route-day"><span class="route-date">DAY 1 · 12/11</span><div class="route-flow"><b>제주공항</b><i>→</i><b>순풍해장국</b><i>→</i><b>사이프러스</b></div><small>도착 · 육내장 저녁 · 숙박</small><a href="https://www.google.com/maps/dir/?api=1&origin=제주국제공항&destination=사이프러스+리조트&waypoints=순풍해장국+공항본점&travelmode=driving" target="_blank" rel="noopener">1일차 지도 ↗</a></div>
-<div class="route-day"><span class="route-date">DAY 2 · 12/12</span><div class="route-flow"><b>향토음식</b><i>→</i><b>돌문화공원</b><i>→</i><b>송당 스타벅스</b><i>→</i><b>한화리조트</b></div><small>아점 · 관광 2곳 · 숙박</small><a href="https://www.google.com/maps/dir/?api=1&origin=제주돌문화공원&destination=한화리조트+제주&waypoints=스타벅스+더제주송당파크R&travelmode=driving" target="_blank" rel="noopener">2일차 지도 ↗</a></div>
-<div class="route-day"><span class="route-date">DAY 3 · 12/13</span><div class="route-flow"><b>함덕 계절식탁</b><i>→</i><b>함덕해수욕장</b><i>→</i><b>섭지코지</b><i>→</i><b>삼대해녀의집</b><i>→</i><b>해비치</b></div><small>아점 · 해안 관광 · 저녁 · 숙박</small><a href="https://www.google.com/maps/dir/?api=1&origin=함덕+계절식탁&destination=해비치+호텔앤드리조트&waypoints=함덕해수욕장%7C섭지코지%7C삼대해녀의집&travelmode=driving" target="_blank" rel="noopener">3일차 지도 ↗</a></div>
-<div class="route-day"><span class="route-date">DAY 4 · 12/14</span><div class="route-flow"><b>해비치</b><i>→</i><b>표선해수욕장</b><i>→</i><b>제주공항</b></div><small>아침 · 산책 · 13:00 출발</small><a href="https://www.google.com/maps/dir/?api=1&origin=해비치+호텔앤드리조트&destination=제주국제공항&waypoints=표선해수욕장&travelmode=driving" target="_blank" rel="noopener">4일차 지도 ↗</a></div>
-</div>
-<a class="maplink overall" href="https://www.google.com/maps/dir/?api=1&origin=제주국제공항&destination=제주국제공항&waypoints=순풍해장국+공항본점%7C사이프러스+리조트%7C제주돌문화공원%7C스타벅스+더제주송당파크R%7C한화리조트+제주%7C함덕해수욕장%7C섭지코지%7C삼대해녀의집%7C해비치+호텔앤드리조트%7C표선해수욕장&travelmode=driving" target="_blank" rel="noopener"><b>🗺 전체 방문지 Google 지도에서 열기</b><span>전체 경로를 지도 앱에서 확인 ↗</span></a>
-</section>
 <nav class="mainnav" aria-label="여행 지도 메뉴">
 <button class="mainnav-btn active" data-view="overall">🗺 전체일정 지도 보기</button>
 <button class="mainnav-btn" data-view="daily">📅 일자별 보기</button>
 <button class="mainnav-btn" data-view="current">🚗 현재 이동경로 검색</button>
 </nav>
 <section id="view-overall" class="view-section">
-<div class="section-intro"><b>전체 일정 지도 보기</b><span>제주 여행 4일의 방문 순서와 날짜별 이동 경로를 한곳에서 확인합니다.</span></div>
+<div class="section-intro"><b>제주 전체 여행 지도</b><span>실제 제주 지형 위에 4일간 방문지를 날짜별 색상으로 표시합니다. 장소를 누르면 이름과 방문일을 볼 수 있습니다.</span></div>
+<div class="map-legend"><span style="color:#c18b4c">● 1일차</span><span style="color:#5b8a70">● 2일차</span><span style="color:#5286a0">● 3일차</span><span style="color:#8a75a8">● 4일차</span></div>
+<div id="overallMap" class="leaflet-map"></div>
+<div class="maphint">지도는 OpenStreetMap 기반입니다. 색상 선은 날짜별 방문 순서를 연결한 개략 동선이며, 실제 운전 길찾기는 Google 지도에서 확인하세요.</div>
 </section>
 <section id="view-daily" class="view-section" hidden>
 <div class="section-intro"><b>일자별 일정 보기</b><span>날짜를 선택하면 해당 날짜의 시간별 일정과 지도만 표시됩니다.</span></div>
 <div class="tabs" role="tablist"><button class="tab active" data-day="0">11일<small>금 · 도착</small></button><button class="tab" data-day="1">12일<small>토 · 동부</small></button><button class="tab" data-day="2">13일<small>일 · 해안</small></button><button class="tab" data-day="3">14일<small>월 · 출발</small></button></div>
+<div id="dailyMap" class="leaflet-map"></div>
 <div id="daycontent"></div>
 </section>
 <section id="view-current" class="view-section" hidden>
@@ -65,6 +59,35 @@ header{background:linear-gradient(145deg,#173c35,#56776a);color:white;padding:30
 <footer>JEJU WINTER TRIP · 여행 전 최신 영업정보와 교통상황 확인</footer>
 </main>
 <script>
+const mapPlaces={
+airport:{name:"제주국제공항",ll:[33.5104,126.4913],day:0},
+sunpung:{name:"순풍해장국 공항본점",ll:[33.4995,126.5165],day:0},
+cypress:{name:"사이프러스 리조트",ll:[33.3655,126.7770],day:0},
+food2:{name:"성읍·표선 향토음식(식당 미정)",ll:[33.4080,126.8000],day:1},
+stone:{name:"제주돌문화공원",ll:[33.45137,126.65677],day:1},
+starbucks:{name:"스타벅스 더제주송당파크R",ll:[33.43557,126.73137],day:1},
+hanwha:{name:"한화리조트 제주",ll:[33.44899,126.63741],day:1},
+season:{name:"함덕 계절식탁",ll:[33.5432,126.6695],day:2},
+hamdeok:{name:"함덕해수욕장",ll:[33.5435,126.6690],day:2},
+seopjikoji:{name:"섭지코지",ll:[33.4241,126.9270],day:2},
+samdae:{name:"삼대해녀의집 성산본점",ll:[33.406708,126.906525],day:2},
+haevichi:{name:"해비치 호텔앤드리조트",ll:[33.3245,126.8430],day:2},
+pyoseon:{name:"표선해수욕장",ll:[33.3260,126.8320],day:3}
+};
+const routeDays=[
+{color:"#c18b4c",keys:["airport","sunpung","cypress"]},
+{color:"#5b8a70",keys:["food2","stone","starbucks","hanwha"]},
+{color:"#5286a0",keys:["season","hamdeok","seopjikoji","samdae","haevichi"]},
+{color:"#8a75a8",keys:["haevichi","pyoseon","airport"]}
+];
+let overallMap,dailyMap,overallLayers=[],dailyLayers=[];
+function markerIcon(color,label){return L.divIcon({className:"",html:'<div style="background:'+color+';color:white;border:2px solid white;border-radius:18px;min-width:27px;height:27px;padding:3px 7px;text-align:center;font-size:12px;font-weight:900;box-shadow:0 1px 5px #0005">'+label+'</div>',iconSize:[30,30],iconAnchor:[15,15]});}
+function makeMap(id){const m=L.map(id,{scrollWheelZoom:false}).setView([33.42,126.70],10);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);return m;}
+function drawRoutes(map,selectedDay){const layers=[];const chosen=selectedDay===null?routeDays:routeDays.filter((r,i)=>i===selectedDay);chosen.forEach((r)=>{const idx=routeDays.indexOf(r);const pts=r.keys.map(k=>mapPlaces[k]);pts.forEach((p,j)=>{const marker=L.marker(p.ll,{icon:markerIcon(r.color,String(idx+1)+"-"+(j+1))}).bindPopup('<b>'+p.name+'</b><br>DAY '+(p.day+1));marker.addTo(map);layers.push(marker);});const line=L.polyline(pts.map(p=>p.ll),{color:r.color,weight:5,opacity:.88,dashArray:"8 6"}).addTo(map);layers.push(line);});if(selectedDay===null){const bounds=L.latLngBounds(chosen.flatMap(r=>r.keys.map(k=>mapPlaces[k].ll)));map.fitBounds(bounds.pad(.12));}else{const r=routeDays[selectedDay];map.fitBounds(L.latLngBounds(r.keys.map(k=>mapPlaces[k].ll)).pad(.28));}return layers;}
+function clearLayers(map,layers){layers.forEach(l=>map.removeLayer(l));}
+function initMaps(){if(!window.L)return;overallMap=makeMap("overallMap");overallLayers=drawRoutes(overallMap,null);dailyMap=makeMap("dailyMap");dailyLayers=drawRoutes(dailyMap,0);setTimeout(()=>{overallMap.invalidateSize();dailyMap.invalidateSize();},250);}
+function updateDailyMap(i){if(!dailyMap)return;clearLayers(dailyMap,dailyLayers);dailyLayers=drawRoutes(dailyMap,i);setTimeout(()=>dailyMap.invalidateSize(),100);}
+
 const days=[
 {date:"12월 11일 · 금요일",title:"제주 도착과 첫 저녁",stay:"사이프러스 리조트",desc:"공항 도착 후 육내장 식사부터 시작합니다.",items:[
 ["16:00","제주공항 도착","수하물 수령 및 렌터카 수령"],
@@ -92,21 +115,21 @@ const days=[
 ["11:30–12:30","공항 수속","탑승 준비"],
 ["13:00","제주 출발","여행 종료"]],map:"https://www.google.com/maps/dir/?api=1&origin=해비치+호텔앤드리조트&destination=제주국제공항&waypoints=표선해수욕장&travelmode=driving"}
 ];
-function render(i){const d=days[i];document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));document.querySelectorAll("[data-day]").forEach(b=>{if(Number(b.dataset.day)===i)b.classList.add("active")});document.getElementById("daycontent").innerHTML='<section class="panel"><div class="dayhead"><div><div class="eyebrow" style="color:#9a825c">DAY 0'+(i+1)+'</div><h2>'+d.date+'</h2><div class="sub">'+d.title+'</div></div><span class="stay">'+d.stay+'</span></div><p class="sub" style="margin-top:14px">'+d.desc+'</p><div class="timeline">'+d.items.map(x=>'<div class="item"><div class="time">'+x[0]+'</div><div class="event"><strong>'+x[1]+'</strong><p>'+x[2]+'</p></div></div>').join('')+'</div><a class="maplink" href="'+d.map+'" target="_blank" rel="noopener"><b>📍 오늘의 이동 경로를 지도에서 보기</b><span>Google 지도에서 경로와 예상 소요시간 확인 ↗</span></a></section>'}
+function render(i){const d=days[i];updateDailyMap(i);document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));document.querySelectorAll("[data-day]").forEach(b=>{if(Number(b.dataset.day)===i)b.classList.add("active")});document.getElementById("daycontent").innerHTML='<section class="panel"><div class="dayhead"><div><div class="eyebrow" style="color:#9a825c">DAY 0'+(i+1)+'</div><h2>'+d.date+'</h2><div class="sub">'+d.title+'</div></div><span class="stay">'+d.stay+'</span></div><p class="sub" style="margin-top:14px">'+d.desc+'</p><div class="timeline">'+d.items.map(x=>'<div class="item"><div class="time">'+x[0]+'</div><div class="event"><strong>'+x[1]+'</strong><p>'+x[2]+'</p></div></div>').join('')+'</div><a class="maplink" href="'+d.map+'" target="_blank" rel="noopener"><b>📍 오늘의 이동 경로를 지도에서 보기</b><span>Google 지도에서 경로와 예상 소요시간 확인 ↗</span></a></section>'}
 function renderAll(){
 document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
 document.getElementById("allDays").classList.add("active");
 document.getElementById("daycontent").innerHTML=days.map((d,i)=>'<section class="panel"><div class="dayhead"><div><div class="eyebrow" style="color:#9a825c">DAY 0'+(i+1)+'</div><h2>'+d.date+'</h2><div class="sub">'+d.title+'</div></div><span class="stay">'+d.stay+'</span></div><p class="sub" style="margin-top:12px">'+d.desc+'</p><div class="timeline">'+d.items.map(x=>'<div class="item"><div class="time">'+x[0]+'</div><div class="event"><strong>'+x[1]+'</strong><p>'+x[2]+'</p></div></div>').join('')+'</div><a class="maplink" href="'+d.map+'" target="_blank" rel="noopener"><b>📍 DAY 0'+(i+1)+' 이동 경로 지도</b><span>이 날짜의 장소와 운전 경로만 지도에서 확인 ↗</span></a></section>').join('');
 }
 document.querySelectorAll("[data-day]").forEach(b=>b.addEventListener("click",()=>render(Number(b.dataset.day))));
-function showView(name){document.querySelectorAll(".view-section").forEach(s=>s.hidden=s.id!=="view-"+name);document.querySelectorAll(".mainnav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===name));}
+function showView(name){document.querySelectorAll(".view-section").forEach(s=>s.hidden=s.id!=="view-"+name);document.querySelectorAll(".mainnav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===name));setTimeout(()=>{if(name==="overall"&&overallMap)overallMap.invalidateSize();if(name==="daily"&&dailyMap)dailyMap.invalidateSize();},120);}
 document.querySelectorAll(".mainnav-btn").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 const destinationSelect=document.getElementById("destinationSelect");
 const currentRouteLink=document.getElementById("currentRouteLink");
 function updateCurrentRoute(){const d=encodeURIComponent(destinationSelect.value);currentRouteLink.href="https://www.google.com/maps/dir/?api=1&origin=My+Location&destination="+d+"&travelmode=driving";}
 destinationSelect.addEventListener("change",updateCurrentRoute);
 updateCurrentRoute();
-renderAll();showView("overall");
+renderAll();showView("overall");initMaps();
 document.getElementById("share").addEventListener("click",async()=>{const data={title:"제주 겨울 여행 일정",text:"2026년 12월 11~14일 제주 3박 4일 여행 일정과 날짜별 지도입니다.",url:location.href};if(navigator.share){try{await navigator.share(data)}catch(e){}}else{await navigator.clipboard.writeText(location.href);alert("링크를 복사했습니다.")}});
 document.getElementById("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href);alert("여행 앱 링크를 복사했습니다. 카카오톡에 붙여넣어 공유하세요.")}catch(e){prompt("아래 링크를 복사하세요",location.href)}});
 </script></body></html>
