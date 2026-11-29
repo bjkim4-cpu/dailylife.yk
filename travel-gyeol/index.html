@@ -78,21 +78,21 @@ function parsePrompt(raw){
  else {const m=text.match(/(\d+)\s*박\s*(\d+)\s*일/);if(m)count=+m[2];else {const m2=text.match(/(\d{1,2})일\s*(?:도착|복귀)/);if(m2&&short.length){const st=new Date(startDate+'T00:00:00'),en=new Date(st);en.setDate(+m2[1]);count=Math.round((en-st)/86400000)+1}}}
  count=Math.max(1,Math.min(21,count||1));
  const out=Array.from({length:count},(_,i)=>{const d=new Date(startDate+'T00:00:00');d.setDate(d.getDate()+i);return{date:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),stops:[]}});
- let region='';const firstLine=lines[0]||'';const regionCandidate=firstLine.replace(/(20\d{2}년?\s*)?\d{1,2}월\s*\d{1,2}일.*$/,'').replace(/\d{1,2}박\s*\d{1,2}일.*$/,'').replace(/\b(출발|도착|복귀|여행|일정)\b/g,'').trim();if(regionCandidate.length>=2&&regionCandidate.length<=24&&!/^\d/.test(regionCandidate))region=regionCandidate;
- const dayPattern=/(첫째\s*날|첫째|첫|1일차|1일째|첫날|둘째\s*날|둘째|2일차|2일째|둘째날|셋째\s*날|셋째|3일차|3일째|셋째날|넷째\s*날|넷째|4일차|4일째|넷째날|다섯째|5일차|마지막\s*날|마지막날)/;
- let currentDay=0,unassigned=[];
+ let region='';const firstLine=lines[0]||'';const regionCandidate=firstLine.replace(/(20\d{2}년?\s*)?\d{1,2}월\s*\d{1,2}일.*$/,'').replace(/\d{1,2}박\s*\d{1,2}일.*$/,'').replace(/(출발|도착|복귀|여행|일정)/g,'').trim();if(regionCandidate.length>=2&&regionCandidate.length<=24&&!/^\d/.test(regionCandidate))region=regionCandidate;
+ const dayPattern=/(첫째\s*날|첫날|첫째|첫|1일차|1일째|둘째\s*날|둘째날|둘째|2일차|2일째|셋째\s*날|셋째날|셋째|3일차|3일째|넷째\s*날|넷째날|넷째|4일차|4일째|다섯째|5일차|마지막\s*날|마지막날)/;
+ let currentDay=0,unassigned=[],hasDayHeading=false;
  const ignored=/^(출발|도착|복귀|귀가|여행|일정|숙박|숙소|지역|방문지|관광지|식당|카페|첫날|첫째 날|둘째 날|셋째 날|넷째 날)$/;
  for(let rawLine of lines){
   let line=rawLine.replace(/^\s*[-•*]\s*/,'').trim();if(!line)continue;
   if(/출발|도착|복귀/.test(line)&&/(월|일|시|공항|역)/.test(line))continue;
   const dm=line.match(dayPattern);let explicit=!!dm;
-  if(dm){const token=dm[0];currentDay=/둘째|2일/.test(token)?1:/셋째|3일/.test(token)?2:/넷째|4일/.test(token)?3:/다섯째|5일/.test(token)?4:0;line=line.replace(dayPattern,'').replace(/^[\s:：\-]+/,'').trim()}
+  if(dm){hasDayHeading=true;const token=dm[0];currentDay=/둘째|2일/.test(token)?1:/셋째|3일/.test(token)?2:/넷째|4일/.test(token)?3:/다섯째|5일/.test(token)?4:0;line=line.replace(dayPattern,'').replace(/^[\s:：\-]+/,'').trim()}
   line=line.replace(/^(방문|숙소|식사|장소)\s*[:：]\s*/,'').trim();
-  if(!line||ignored.test(line)||/\d{1,2}월\s*\d{1,2}일/.test(line)||/^(20\d{2})[-/.]\d/.test(line))continue;
+  if(!line||ignored.test(line)||/\d{1,2}월\s*\d{1,2}일/.test(line)||/^(20\d{2})[-/.]\d/.test(line)||(line===firstLine&&region))continue;
   if(!region&&/^(서울|부산|인천|대구|대전|광주|울산|세종|제주|강릉|속초|경주|전주|여수|통영|춘천|포항|목포|수원|안동|군산|공주|파주|양양|거제|남해|평창|가평|담양|순천|청주|천안|원주|태안|보령)/.test(line)){region=line.match(/^(서울|부산|인천|대구|대전|광주|울산|세종|제주|강릉|속초|경주|전주|여수|통영|춘천|포항|목포|수원|안동|군산|공주|파주|양양|거제|남해|평창|가평|담양|순천|청주|천안|원주|태안|보령)/)[0];continue}
   const type=/리조트|호텔|펜션|민박|숙소|콘도/.test(line)?'숙소':/스타벅스|카페|커피|베이커리/.test(line)?'카페':/식당|해장국|국밥|횟집|해녀|맛집|식사|고깃집/.test(line)?'식당':'방문';
   const item={name:line,type};
-  if(explicit)out[Math.min(currentDay,out.length-1)].stops.push(item);else unassigned.push(item)
+  if(explicit||hasDayHeading)out[Math.min(currentDay,out.length-1)].stops.push(item);else unassigned.push(item)
  }
  if(!out.length||(!unassigned.length&&out.every(d=>!d.stops.length)))return null;
  // Unnumbered places are distributed in input order across days, rather than being forced onto day one.
