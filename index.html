@@ -174,7 +174,10 @@ function placeInfoLinks(title){
  if(t.includes("동백포레스트")) return [place,["비짓제주 관광 소개","https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000008003"]];
  if(t.includes("표선해수욕장")) return [place,["비짓제주 관광 소개","https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000001196"]];
  if(t.includes("제주공항")) return [place,["한국공항공사 제주공항 안내","https://www.airport.co.kr/jeju/main.do"]];
- if(t.includes("순풍해장국")) return [place,["비짓제주 공식 식당 소개","https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000012577"]];
+ if(t.includes("순풍해장국")) return [["네이버 플레이스 · 공항본점","https://map.naver.com/p/entry/place/1530008643"],["비짓제주 공식 식당 소개","https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000012577"]];
+ if(t.includes("계절식탁")) return [["다이닝코드 · 계절식탁 함덕점","https://www.diningcode.com/profile.php?rid=SFLf2X3Tb6U2"],["네이버 지도 · 계절식탁 함덕점","https://map.naver.com/p/search/"+encodeURIComponent("계절식탁 함덕점")]];
+ if(t.includes("삼대해녀의집")) return [["비짓제주 · 삼대해녀의집 성산본점","https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000021424"],["네이버 지도 · 삼대해녀의집 성산본점","https://map.naver.com/p/search/"+encodeURIComponent("삼대해녀의집 성산본점")]];
+ if(t.includes("동백포레스트")) return [["동백포레스트 공식 홈페이지","https://cameliaforest.com/"],["비짓제주 · 동백포레스트","https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000008003"]];
  return [place,map];
 }
 function placeIntro(title,desc){
