@@ -78,8 +78,8 @@ function parsePrompt(raw){
  else {const m=text.match(/(\d+)\s*박\s*(\d+)\s*일/);if(m)count=+m[2];else {const m2=text.match(/(\d{1,2})일\s*(?:도착|복귀)/);if(m2&&short.length){const st=new Date(startDate+'T00:00:00'),en=new Date(st);en.setDate(+m2[1]);count=Math.round((en-st)/86400000)+1}}}
  count=Math.max(1,Math.min(21,count||1));
  const out=Array.from({length:count},(_,i)=>{const d=new Date(startDate+'T00:00:00');d.setDate(d.getDate()+i);return{date:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),stops:[]}});
- let region='';const firstLine=lines[0]||'';const regionMatch=firstLine.match(/^([가-힣A-Za-z· ]{2,15}?)(?=\s*(?:20\d{2}년?\s*)?\d{1,2}월|\s+\d{1,2}박|$)/);if(regionMatch)region=regionMatch[1].trim().replace(/(여행|일정)$/,'').trim();
- const dayPattern=/(첫째|첫|1일차|1일째|첫날|둘째|2일차|2일째|둘째날|셋째|3일차|3일째|셋째날|넷째|4일차|4일째|넷째날|다섯째|5일차|마지막날|마지막 날)/;
+ let region='';const firstLine=lines[0]||'';const regionCandidate=firstLine.replace(/(20\d{2}년?\s*)?\d{1,2}월\s*\d{1,2}일.*$/,'').replace(/\d{1,2}박\s*\d{1,2}일.*$/,'').replace(/\b(출발|도착|복귀|여행|일정)\b/g,'').trim();if(regionCandidate.length>=2&&regionCandidate.length<=24&&!/^\d/.test(regionCandidate))region=regionCandidate;
+ const dayPattern=/(첫째\s*날|첫째|첫|1일차|1일째|첫날|둘째\s*날|둘째|2일차|2일째|둘째날|셋째\s*날|셋째|3일차|3일째|셋째날|넷째\s*날|넷째|4일차|4일째|넷째날|다섯째|5일차|마지막\s*날|마지막날)/;
  let currentDay=0,unassigned=[];
  const ignored=/^(출발|도착|복귀|귀가|여행|일정|숙박|숙소|지역|방문지|관광지|식당|카페|첫날|첫째 날|둘째 날|셋째 날|넷째 날)$/;
  for(let rawLine of lines){
