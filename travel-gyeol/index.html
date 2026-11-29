@@ -117,5 +117,5 @@ $('buildBtn').onclick=build;$('addBtn').onclick=addStop;$('saveBtn').onclick=()=
 $('fitBtn').onclick=()=>{if(markers.length)map.fitBounds(L.featureGroup(markers).getBounds(),{padding:[35,35]});else toast('표시할 장소가 없습니다.')};$('routeBtn').onclick=googleRoute;
 $('resetBtn').onclick=()=>{if(confirm('현재 입력된 여행 일정을 삭제하고 새로 시작할까요?')){days=[{date:new Date().toISOString().slice(0,10),stops:[]}];tripRegion='';tripTitle='나의 여행';active=0;localStorage.removeItem(STORAGE);render();drawMap();toast('새 여행을 시작합니다.')}};
 initMap();render();drawMap();
-
+</script>
 </body></html>
