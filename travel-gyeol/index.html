@@ -11,7 +11,7 @@
 <section id="overview"><div class="layout"><div class="panel"><div class="head"><h2>전체 일정</h2><span class="badge" id="rangeLabel">일정 미등록</span></div><div id="allDays" class="daylist"><div class="empty">여행 내용을 입력하면 날짜별 일정이 표시됩니다.</div></div></div><div class="panel"><div class="head"><h2>전체 여행 지도</h2><span class="muted small">모든 날짜 장소</span></div><div id="mapAll" class="map"></div><div class="routeinfo" id="mapAllInfo">장소 좌표를 확인해 지도에 표시합니다.</div></div></div></section>
 <section id="daily" class="hidden"><div class="panel"><div class="head"><h2>날짜별 일정</h2><span class="muted small">날짜를 선택하면 일정과 지도가 함께 바뀝니다.</span></div><div id="dayChips" class="chips"></div><div class="layout"><div class="panel" style="box-shadow:none"><div class="head"><h2 id="dailyTitle">날짜를 선택하세요</h2><button class="btn primary" id="addStopBtn">+ 일정 추가</button></div><div id="dailyStops" class="daylist"></div></div><div class="panel" style="box-shadow:none"><div class="head"><h2>선택 날짜 지도</h2></div><div id="mapDay" class="map"></div><div class="routeinfo" id="mapDayInfo">선택 날짜의 장소가 표시됩니다.</div></div></div></div></section>
 <section id="manage" class="hidden"><div class="two"><div class="panel"><div class="head"><h2>장소 목록</h2><button class="btn primary" id="addPlaceBtn">+ 장소 추가</button></div><div id="placeList"></div></div><div class="panel"><div class="head"><h2>숙소 관리</h2><button class="btn primary" id="addStayBtn">+ 숙소 추가</button></div><div id="stayList"></div><div class="notice">숙소는 체크인·체크아웃 날짜와 함께 관리됩니다. 날짜가 일정 범위에 들어가면 해당 숙소가 연결됩니다.</div></div></div></section>
-<section id="input" class="hidden"><div class="layout"><div class="panel"><div class="head"><h2>자연어로 여행 일정 만들기</h2></div><textarea id="rawInput" class="field" placeholder="예시)&#10;부산 12월 11일 출발&#10;14일 도착&#10;첫날 해운대 호텔&#10;둘째날 광안리 산책&#10;감천문화마을&#10;자갈치시장&#10;마지막날 국제시장"></textarea><div class="actions" style="margin-top:10px"><button class="btn primary" id="parseBtn">입력 내용으로 일정 구성</button><button class="btn" id="sampleBtn">예시 넣기</button></div><p class="muted small">입력 문장을 규칙 기반으로 읽어 날짜·숙소·장소를 분류합니다. 현재 버전은 생성형 AI가 아니라 브라우저 내 자동 분류 기능입니다. 장소가 어느 날짜인지 불분명하면 미배정 장소로 두어 직접 배정할 수 있습니다.</p></div><div class="panel"><div class="head"><h2>여행 기본 정보</h2></div><div class="formgrid"><label>여행 제목<input id="titleInput" class="field" placeholder="예: 겨울 부산 여행"></label><label>지역<input id="regionInput" class="field" placeholder="예: 부산, 강릉, 전주"></label><label>출발일<input id="startInput" type="date" class="field"></label><label>도착일<input id="endInput" type="date" class="field"></label><label class="full">메모<textarea id="memoInput" class="field" rows="3" placeholder="교통, 준비물, 예약번호 등"></textarea></label></div><div class="actions" style="margin-top:12px"><button class="btn primary" id="applyInfo">여행 정보 적용</button></div><div class="notice" style="margin-top:12px">장소 검색과 좌표 표시는 OpenStreetMap 지오코딩 서비스를 이용합니다. 네트워크·검색 결과에 따라 위치가 없거나 부정확할 수 있습니다. 도로 경로·실시간 이동시간은 현재 연동되지 않으며, 장소별 길찾기는 외부 지도 서비스로 연결합니다.</div></div></div></section>
+<section id="input" class="hidden"><div class="layout"><div class="panel"><div class="head"><h2>자연어로 여행 일정 만들기</h2></div><textarea id="rawInput" class="field" placeholder="예시)&#10;부산 12월 11일 출발&#10;14일 도착&#10;첫날 해운대 호텔&#10;둘째날 광안리 산책&#10;감천문화마을&#10;자갈치시장&#10;마지막날 국제시장"></textarea><div class="actions" style="margin-top:10px"><button class="btn primary" id="parseBtn">입력 내용으로 일정 구성</button><button class="btn" id="autoPlanBtn">지역·기간만으로 일정 자동 추천</button><button class="btn" id="sampleBtn">예시 넣기</button></div><p class="muted small">지역과 여행 기간만 입력해도 실제 장소 데이터에서 관광지·식당·카페 후보를 찾아 날짜별 초안을 만듭니다. 장소 데이터는 OpenStreetMap 기반이며, 후기 순위·영업 여부·실제 도로 이동시간은 별도 확인이 필요합니다.</p><div id="autoStatus" class="notice" style="margin-top:10px">지역과 출발일·도착일을 오른쪽에 입력한 뒤 ‘지역·기간만으로 일정 자동 추천’을 누르세요.</div></div><div class="panel"><div class="head"><h2>여행 기본 정보</h2></div><div class="formgrid"><label>여행 제목<input id="titleInput" class="field" placeholder="예: 겨울 부산 여행"></label><label>지역<input id="regionInput" class="field" placeholder="예: 부산, 강릉, 전주"></label><label>출발일<input id="startInput" type="date" class="field"></label><label>도착일<input id="endInput" type="date" class="field"></label><label class="full">메모<textarea id="memoInput" class="field" rows="3" placeholder="교통, 준비물, 예약번호 등"></textarea></label></div><div class="actions" style="margin-top:12px"><button class="btn primary" id="applyInfo">여행 정보 적용</button></div><div class="notice" style="margin-top:12px">장소 검색과 좌표 표시는 OpenStreetMap 지오코딩 서비스를 이용합니다. 네트워크·검색 결과에 따라 위치가 없거나 부정확할 수 있습니다. 도로 경로·실시간 이동시간은 현재 연동되지 않으며, 장소별 길찾기는 외부 지도 서비스로 연결합니다.</div></div></div></section>
 <div class="footer">여행결 · 일정 데이터는 이 기기의 브라우저에 저장됩니다. 중요한 여행은 JSON으로 내보내 백업하세요.</div></main><div id="modalRoot"></div><div id="toastRoot"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -58,7 +58,7 @@ let current=0;const dayPattern=/(마지막\s*날|마지막날|첫째\s*날|첫�
 for(const original of lines){let line=original.replace(/^[-•*]\s*/,"");const dayMatch=line.match(dayPattern);if(dayMatch){const t=dayMatch[0];if(/마지막/.test(t))current=state.days.length-1;else if(/첫|1일차/.test(t))current=0;else if(/둘|2일차/.test(t))current=1;else if(/셋|3일차/.test(t))current=2;else if(/넷|4일차/.test(t))current=3;else if(dayMatch[1])current=+dayMatch[1]-1;current=Math.max(0,Math.min(current,state.days.length-1))}
 const explicit=dateFrom(line);if(explicit){const idx=state.days.findIndex(d=>d.date===explicit);if(idx>=0)current=idx}
 let cleaned=line.replace(/20\d{2}[.\/-]\s*\d{1,2}[.\/-]\s*\d{1,2}/g,"").replace(/\d{1,2}월\s*\d{1,2}일/g,"").replace(dayPattern,"").replace(/\d{1,2}일\s*(출발|도착|귀가|복귀|여행)/g,"").replace(/(출발|도착|귀가|복귀)/g,"").replace(/^[\s:：,.-]+|[\s:：,.-]+$/g,"").trim();
-if(!cleaned||/^(d{1,2}일)?$/.test(cleaned)||cleaned===region||cleaned===region+" 여행")continue;
+if(!cleaned||/^(\d{1,2}일)?$/.test(cleaned)||cleaned===region||cleaned===region+" 여행")continue;
 if(!state.days.length)continue;
 const hotel=/(리조트|호텔|펜션|숙소|게스트하우스|스테이|콘도|해비치)/i.test(cleaned);
 if(hotel){const next=state.days[Math.min(current+1,state.days.length-1)]?.date||end;state.stays.push({id:uid(),name:cleaned,checkin:state.days[current]?.date||start,checkout:next,address:""});continue}
@@ -67,7 +67,49 @@ for(const name of names){if(name.length<2)continue;const kind=/(식당|해녀|�
 }
 $("titleInput").value=state.title;$("regionInput").value=state.region;$("startInput").value=state.start;$("endInput").value=state.end;$("memoInput").value=state.memo;selected=0;render();saveLocal();setView("overview");toast("일정을 구성했습니다. 날짜·숙소 배정을 확인해 주세요.")
 }
-$("parseBtn").onclick=parseNatural;$("sampleBtn").onclick=()=>$("rawInput").value="부산 12월 11일 출발\n14일 도착\n첫날 해운대 호텔\n둘째날 광안리 산책\n감천문화마을\n자갈치시장\n마지막날 국제시장";
+$("parseBtn").onclick=parseNatural;
+async function discoverAndBuild(){
+const region=$("regionInput").value.trim(),start=$("startInput").value,end=$("endInput").value;
+if(!region||!start||!end){toast("지역, 출발일, 도착일을 먼저 입력해 주세요.");setView("input");return}
+if(new Date(end)<new Date(start)){toast("도착일은 출발일 이후여야 합니다.");return}
+const daysCount=Math.floor((new Date(end+"T12:00:00")-new Date(start+"T12:00:00"))/86400000)+1;
+if(daysCount>14){toast("자동 추천은 14일 이내 여행을 지원합니다.");return}
+const status=$("autoStatus"),btn=$("autoPlanBtn");btn.disabled=true;btn.textContent="장소 검색 중…";
+const setStatus=s=>status.textContent=s;
+try{
+setStatus(region+" 주변의 여행 지역과 장소를 검색하고 있습니다.");
+const geoRes=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&country=대한민국&q="+encodeURIComponent(region));
+if(!geoRes.ok)throw new Error("지역 검색 서비스 응답 오류");
+const geo=await geoRes.json();if(!geo.length)throw new Error("지역을 찾지 못했습니다. 시·군·구 이름을 더 구체적으로 입력해 주세요.");
+const center=geo[0],lat=+center.lat,lon=+center.lon;
+setStatus(region+" 중심 좌표 확인 완료. 반경 18km에서 관광지·식당·카페를 찾고 있습니다.");
+const q="[out:json][timeout:35];("+
+"nwr(around:18000,"+lat+","+lon+")['name']['tourism'~'attraction|museum|viewpoint|zoo|aquarium|theme_park|gallery'];"+
+"nwr(around:18000,"+lat+","+lon+")['name']['historic'];"+
+"nwr(around:18000,"+lat+","+lon+")['name']['leisure'='park'];"+
+"nwr(around:18000,"+lat+","+lon+")['name']['amenity'~'restaurant|cafe|fast_food|food_court'];"+
+");out center tags 180;";
+let data=null,lastError=null;
+for(const endpoint of ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){try{const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(q)});if(!res.ok)throw new Error("장소 검색 서버 응답 "+res.status);data=await res.json();break}catch(e){lastError=e}}
+if(!data)throw new Error("장소 검색 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요. "+(lastError?.message||""));
+const found=[],seen=new Set();
+for(const el of data.elements||[]){const t=el.tags||{},name=t.name;if(!name||seen.has(name))continue;const food=["restaurant","cafe","fast_food","food_court"].includes(t.amenity);const tourism=["attraction","museum","viewpoint","zoo","aquarium","theme_park","gallery"].includes(t.tourism)||!!t.historic||t.leisure==="park";if(!food&&!tourism)continue;const p=el.lat?{lat:+el.lat,lon:+el.lon}:el.center?{lat:+el.center.lat,lon:+el.center.lon}:null;if(!p)continue;seen.add(name);const addr=[t["addr:city"],t["addr:district"],t["addr:street"],t["addr:housenumber"]].filter(Boolean).join(" ");found.push({id:uid(),name,kind:food?"food":"visit",time:"",address:addr,lat:p.lat,lon:p.lon,note:[t.cuisine?"음식: "+t.cuisine:"",t.opening_hours?"영업시간: "+t.opening_hours:"영업시간은 방문 전 확인"].filter(Boolean).join(" · "),osmType:el.type,osmId:el.id,opening_hours:t.opening_hours||"",website:t.website||t["contact:website"]||""})}
+const attractions=found.filter(x=>x.kind==="visit"),foods=found.filter(x=>x.kind==="food");
+if(!attractions.length&&!foods.length)throw new Error("이 지역에서 등록된 장소 데이터를 찾지 못했습니다. 다른 지역 표기나 인근 시·군·구로 다시 검색해 주세요.");
+const scorePlace=x=>(x.opening_hours?2:0)+(x.website?1:0);
+attractions.sort((a,b)=>scorePlace(b)-scorePlace(a));foods.sort((a,b)=>scorePlace(b)-scorePlace(a));
+const perDayAttractions=Math.max(1,Math.min(3,Math.ceil(attractions.length/daysCount)));
+const perDayFoods=Math.max(1,Math.min(2,Math.ceil(foods.length/daysCount)));
+const usedA=attractions.slice(0,Math.min(attractions.length,perDayAttractions*daysCount));
+const usedF=foods.slice(0,Math.min(foods.length,perDayFoods*daysCount));
+state={title:region+" "+daysCount+"일 여행",region,start,end,memo:"OpenStreetMap 장소 데이터로 자동 추천한 일정 초안입니다. 영업 여부·휴무일·예약·실제 이동시간은 방문 전 확인하세요.",days:[],stays:[],unassigned:[]};ensureDays();
+for(let i=0;i<daysCount;i++){const a=usedA.slice(i*perDayAttractions,(i+1)*perDayAttractions),f=usedF.slice(i*perDayFoods,(i+1)*perDayFoods),picks=[];if(a[0])picks.push({...a[0],time:"10:00"});if(f[0])picks.push({...f[0],time:"12:00"});if(a[1])picks.push({...a[1],time:"15:00"});if(f[1])picks.push({...f[1],time:"18:00"});state.days[i].stops=picks}
+$("titleInput").value=state.title;$("regionInput").value=region;$("startInput").value=start;$("endInput").value=end;$("memoInput").value=state.memo;selected=0;render();saveLocal();setView("overview");
+setStatus("완료: 관광지 "+usedA.length+"곳, 식당·카페 "+usedF.length+"곳을 "+daysCount+"일 일정 초안으로 구성했습니다. 데이터 출처: OpenStreetMap. 실제 영업·인기 순위·도로 동선은 보증하지 않습니다.");toast("지역 기반 일정 초안을 만들었습니다.");
+}catch(e){setStatus("자동 일정 생성 실패: "+e.message);toast(e.message)}finally{btn.disabled=false;btn.textContent="지역·기간만으로 일정 자동 추천"}
+}
+$("autoPlanBtn").onclick=discoverAndBuild;
+$("sampleBtn").onclick=()=>$("rawInput").value="부산 12월 11일 출발\n14일 도착\n첫날 해운대 호텔\n둘째날 광안리 산책\n감천문화마을\n자갈치시장\n마지막날 국제시장";
 function saveLocal(){try{localStorage.setItem("travelgyeol.v2",JSON.stringify(state))}catch(e){toast("저장 공간이 부족합니다.")}}$("saveBtn").onclick=()=>{saveLocal();toast("이 기기에 저장했습니다.")};function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="여행결_일정.json";a.click();URL.revokeObjectURL(a.href)}$("exportBtn").onclick=exportData;$("importBtn").onclick=()=>$("fileInput").click();$("fileInput").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.days)||!Array.isArray(x.stays))throw Error();state=x;selected=0;render();saveLocal();toast("일정을 불러왔습니다.")}catch(err){toast("올바른 여행결 JSON 파일이 아닙니다.")}e.target.value=""};$("printBtn").onclick=()=>window.print();$("newBtn").onclick=()=>{if(!confirm("현재 여행을 비우고 새로 시작할까요? 저장하지 않은 변경사항은 사라집니다."))return;state={title:"",region:"",start:"",end:"",memo:"",days:[],stays:[],unassigned:[]};selected=0;render();setView("input");saveLocal()};
 try{let saved=localStorage.getItem("travelgyeol.v2");if(saved){let x=JSON.parse(saved);if(x&&Array.isArray(x.days))state=x}}catch(e){}$("titleInput").value=state.title||"";$("regionInput").value=state.region||"";$("startInput").value=state.start||"";$("endInput").value=state.end||"";$("memoInput").value=state.memo||"";render();setView("overview");
 </script></body></html>
