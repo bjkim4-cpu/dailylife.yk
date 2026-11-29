@@ -139,20 +139,43 @@ for(const d of payload.documents||[]){if(seen.has(d.id))continue;seen.add(d.id);
 }
 }else{
 setStatus("카카오 프록시가 설정되지 않아 OpenStreetMap에서 장소 후보를 검색합니다.");
-const q="[out:json][timeout:35];("+
-"nwr(around:30000,"+lat+","+lon+")['name']['tourism'~'attraction|museum|viewpoint|zoo|aquarium|theme_park|gallery'];"+
-"nwr(around:30000,"+lat+","+lon+")['name']['historic'];"+
-"nwr(around:30000,"+lat+","+lon+")['name']['leisure'='park'];"+
-"nwr(around:30000,"+lat+","+lon+")['name']['natural'~'beach|hot_spring|cave'];"+
-"nwr(around:30000,"+lat+","+lon+")['name']['amenity'~'restaurant|cafe|fast_food|food_court'];"+
-");out center tags 180;";
 let data=null,lastError=null;
-for(const endpoint of ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){try{const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(q)});if(!res.ok)throw new Error("장소 검색 서버 응답 "+res.status);data=await res.json();break}catch(e){lastError=e}}
-if(!data)throw new Error("장소 검색 서버에 연결하지 못했습니다. "+(lastError?.message||""));
-const seen=new Set();for(const el of data.elements||[]){const t=el.tags||{},name=t.name;if(!name||seen.has(name))continue;const food=["restaurant","cafe","fast_food","food_court"].includes(t.amenity),tourism=["attraction","museum","viewpoint","zoo","aquarium","theme_park","gallery"].includes(t.tourism)||!!t.historic||t.leisure==="park"||!!t.natural;if(!food&&!tourism)continue;const p=el.lat?{lat:+el.lat,lon:+el.lon}:el.center?{lat:+el.center.lat,lon:+el.center.lon}:null;if(!p)continue;seen.add(name);const addr=[t["addr:city"],t["addr:district"],t["addr:street"],t["addr:housenumber"]].filter(Boolean).join(" ");found.push({id:uid(),name,kind:food?"food":"visit",time:"",address:addr,lat:p.lat,lon:p.lon,note:[t.cuisine?"음식: "+t.cuisine:"",t.opening_hours?"영업시간: "+t.opening_hours:"영업시간은 방문 전 확인"].filter(Boolean).join(" · "),opening_hours:t.opening_hours||"",website:t.website||t["contact:website"]||"",source:"OpenStreetMap"})}
+const radii=[30000,50000,80000];
+for(const radius of radii){
+  const q="[out:json][timeout:45];("+
+  "nwr(around:"+radius+","+lat+","+lon+")['name']['tourism'~'attraction|museum|viewpoint|zoo|aquarium|theme_park|gallery|artwork'];"+
+  "nwr(around:"+radius+","+lat+","+lon+")['name']['historic'];"+
+  "nwr(around:"+radius+","+lat+","+lon+")['name']['leisure'~'park|garden|nature_reserve'];"+
+  "nwr(around:"+radius+","+lat+","+lon+")['name']['natural'~'beach|hot_spring|cave|peak|waterfall'];"+
+  "nwr(around:"+radius+","+lat+","+lon+")['name']['amenity'~'restaurant|cafe|fast_food|food_court|ice_cream'];"+
+  "nwr(around:"+radius+","+lat+","+lon+")['name']['shop'='mall'];"+
+  ");out center tags 180;";
+  data=null;
+  for(const endpoint of ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){
+    try{const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(q)});if(!res.ok)throw new Error("장소 검색 서버 응답 "+res.status);data=await res.json();break}catch(e){lastError=e}
+  }
+  if(data){
+    const names=new Set(found.map(x=>x.name));
+    for(const el of data.elements||[]){
+      const t=el.tags||{},name=t.name;if(!name||names.has(name))continue;
+      const food=["restaurant","cafe","fast_food","food_court","ice_cream"].includes(t.amenity);
+      const tourism=["attraction","museum","viewpoint","zoo","aquarium","theme_park","gallery","artwork"].includes(t.tourism)||!!t.historic||["park","garden","nature_reserve"].includes(t.leisure)||!!t.natural||t.shop==="mall";
+      if(!food&&!tourism)continue;
+      const p=el.lat?{lat:+el.lat,lon:+el.lon}:el.center?{lat:+el.center.lat,lon:+el.center.lon}:null;if(!p)continue;
+      names.add(name);
+      const addr=[t["addr:city"],t["addr:district"],t["addr:street"],t["addr:housenumber"]].filter(Boolean).join(" ");
+      found.push({id:uid(),name,kind:food?"food":"visit",time:"",address:addr,lat:p.lat,lon:p.lon,note:[t.cuisine?"음식: "+t.cuisine:"",t.opening_hours?"영업시간: "+t.opening_hours:"영업시간은 방문 전 확인"].filter(Boolean).join(" · "),opening_hours:t.opening_hours||"",website:t.website||t["contact:website"]||"",source:"OpenStreetMap"});
+    }
+    const countA=found.filter(x=>x.kind==="visit").length,countF=found.filter(x=>x.kind==="food").length;
+    setStatus("검색 반경 "+(radius/1000)+"km: 관광지 "+countA+"곳, 식당·카페 "+countF+"곳 확인");
+    if(countA>=daysCount*2&&countF>=daysCount)break;
+  }
 }
+if(!data)throw new Error("장소 검색 서버에 연결하지 못했습니다. "+(lastError?.message||""));
+
 const attractions=found.filter(x=>x.kind==="visit"),foods=found.filter(x=>x.kind==="food");
-if(!attractions.length&&!foods.length)throw new Error("이 지역에서 등록된 장소 데이터를 찾지 못했습니다. 다른 지역 표기나 인근 시·군·구로 다시 검색해 주세요.");
+if(!attractions.length&&!foods.length)throw new Error("반경 80km까지 검색했지만 장소 데이터가 없습니다. 지역명을 시·군·구 단위로 구체화해 다시 시도해 주세요.");
+if(attractions.length<daysCount||foods.length<Math.ceil(daysCount/2))setStatus("검색된 실제 장소가 적어 일정이 간소하게 구성됩니다. 인근 지역까지 확인했지만 데이터가 충분하지 않습니다.");
 const scorePlace=x=>(x.opening_hours?2:0)+(x.website?1:0);
 attractions.sort((a,b)=>scorePlace(b)-scorePlace(a));foods.sort((a,b)=>scorePlace(b)-scorePlace(a));
 // 하루에 관광지 1~3곳, 식사·카페 1~2곳을 목표로 하되 실제 검색 결과 수를 넘겨 만들지 않습니다.
