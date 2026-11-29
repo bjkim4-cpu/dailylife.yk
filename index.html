@@ -4,6 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#173c35"><meta name="description" content="2026년 12월 11일부터 14일까지 제주 3박 4일 여행 일정과 지도">
 <title>JEJU WINTER TRIP · 제주 3박 4일</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+
 <style>
 :root{--ink:#20342e;--muted:#718078;--green:#244d42;--cream:#f6f4ed;--line:#e4e7df;--gold:#c49a5a}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;line-height:1.55}
@@ -56,6 +58,7 @@ header{background:linear-gradient(145deg,#173c35,#56776a);color:white;padding:30
 <div class="note">※ 식당의 정확한 위치·영업시간·휴무일과 숙소 체크인 시간은 방문 전 확인하세요. 이동시간은 교통 및 날씨에 따라 달라집니다. 12월 13일은 함덕에서 성산·표선까지 이동이 긴 날입니다.</div>
 <footer>JEJU WINTER TRIP · 여행 전 최신 영업정보와 교통상황 확인</footer>
 </main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 const mapPlaces={
 airport:{name:"제주국제공항",ll:[33.5104,126.4913],day:0},
@@ -90,8 +93,26 @@ const dayMapViews=[
 {bbox:"126.55,33.20,127.02,33.50",center:[33.39,126.83]}
 ];
 function osmEmbed(bbox,center){const url="https://www.openstreetmap.org/export/embed.html?bbox="+bbox+"&layer=mapnik&marker="+center[0]+","+center[1];return '<iframe title="OpenStreetMap 제주 여행 지도" src="'+url+'" loading="eager" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0" allowfullscreen></iframe>';}
-function initMaps(){const overall=document.getElementById("overallMap");const daily=document.getElementById("dailyMap");if(!overall||!daily)return;overall.innerHTML=osmEmbed("126.10,33.10,127.05,33.62",[33.42,126.70]);daily.innerHTML=osmEmbed(dayMapViews[0].bbox,dayMapViews[0].center);}
-function updateDailyMap(i){const daily=document.getElementById("dailyMap");if(!daily)return;const v=dayMapViews[i]||dayMapViews[0];daily.innerHTML=osmEmbed(v.bbox,v.center);}
+function initMaps(){
+ const overall=document.getElementById("overallMap"),daily=document.getElementById("dailyMap");
+ if(!overall||!daily)return;
+ if(!window.L){overall.innerHTML='<p style="padding:18px">지도를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.</p>';daily.innerHTML=overall.innerHTML;return;}
+ overallMap=makeMap("overallMap");
+ dailyMap=makeMap("dailyMap");
+ overallLayers=drawRoutes(overallMap,null);
+ updateDailyMap(activeDay);
+ setTimeout(()=>{overallMap.invalidateSize();overallMap.fitBounds(L.featureGroup(overallLayers).getBounds().pad(.12));},180);
+}
+function updateDailyMap(i){
+ if(!dailyMap||!window.L)return;
+ if(dailyLayers.length)clearLayers(dailyMap,dailyLayers);
+ dailyLayers=drawRoutes(dailyMap,i);
+ setTimeout(()=>{
+  dailyMap.invalidateSize();
+  const r=routeDays[i]||routeDays[0];
+  dailyMap.fitBounds(L.latLngBounds(r.keys.map(k=>mapPlaces[k].ll)).pad(.25));
+ },150);
+}
 
 const days=[
 {date:"12월 11일 · 금요일",title:"제주 도착과 첫 저녁",stay:"사이프러스 리조트",desc:"공항 도착 후 육내장 식사부터 시작합니다.",items:[
@@ -131,6 +152,7 @@ function escapeHtml(v){return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;
 function wireEditor(i){document.getElementById("saveDay").addEventListener("click",()=>{const lines=document.getElementById("editItems").value.split("\n").map(x=>x.trim()).filter(Boolean);const items=lines.map(line=>{const p=line.split("|").map(x=>x.trim());return [p[0]||"",p[1]||"",p.slice(2).join(" | ")||""];});if(!items.length){alert("시간별 일정을 한 줄 이상 입력해 주세요.");return;}days[i]={...days[i],date:document.getElementById("editDate").value,title:document.getElementById("editTitle").value,stay:document.getElementById("editStay").value,desc:document.getElementById("editDesc").value,items};if(saveDays()){render(i);alert("일정이 저장되고 화면에 반영됐습니다.");}});document.getElementById("resetDay").addEventListener("click",()=>{if(confirm("이 날짜의 변경 내용을 원래 일정으로 되돌릴까요?")){localStorage.removeItem("jejuTripDays2026");location.reload();}});}
 loadSavedDays();
 function render(i){
+  activeDay=i;
   const d=days[i];
   updateDailyMap(i);
   document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",Number(b.dataset.day)===i));
@@ -145,7 +167,7 @@ document.getElementById("allDays").classList.add("active");
 document.getElementById("daycontent").innerHTML=days.map((d,i)=>'<section class="panel"><div class="dayhead"><div><div class="eyebrow" style="color:#9a825c">DAY 0'+(i+1)+'</div><h2>'+d.date+'</h2><div class="sub">'+d.title+'</div></div><span class="stay">'+d.stay+'</span></div><p class="sub" style="margin-top:12px">'+d.desc+'</p><div class="timeline">'+d.items.map(x=>'<div class="item"><div class="time">'+x[0]+'</div><div class="event"><strong>'+x[1]+'</strong><p>'+x[2]+'</p></div></div>').join('')+'</div><a class="maplink" href="'+d.map+'" target="_blank" rel="noopener"><b>📍 DAY 0'+(i+1)+' 이동 경로 지도</b><span>이 날짜의 장소와 운전 경로만 지도에서 확인 ↗</span></a></section>').join('');
 }
 document.querySelectorAll("[data-day]").forEach(b=>b.addEventListener("click",()=>render(Number(b.dataset.day))));
-function showView(name){document.querySelectorAll(".view-section").forEach(s=>s.hidden=s.id!=="view-"+name);document.querySelectorAll(".mainnav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===name));setTimeout(()=>{if(name==="overall"&&overallMap)overallMap.invalidateSize();if(name==="daily"&&dailyMap)dailyMap.invalidateSize();},120);}
+function showView(name){document.querySelectorAll(".view-section").forEach(s=>s.hidden=s.id!=="view-"+name);document.querySelectorAll(".mainnav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===name));setTimeout(()=>{if(name==="overall"&&overallMap){overallMap.invalidateSize();overallMap.fitBounds(L.featureGroup(overallLayers).getBounds().pad(.12));}if(name==="daily"&&dailyMap){dailyMap.invalidateSize();updateDailyMap(activeDay);}},120);}
 document.querySelectorAll(".mainnav-btn").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 const destinationSelect=document.getElementById("destinationSelect");
 const currentRouteLink=document.getElementById("currentRouteLink");
