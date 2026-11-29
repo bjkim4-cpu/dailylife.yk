@@ -153,19 +153,29 @@ function wireEditor(i){document.getElementById("saveDay").addEventListener("clic
 loadSavedDays();
 function placeInfoLinks(title){
  const t=String(title);
- const q=encodeURIComponent(t+" 제주");
- const naverPlace=["네이버 플레이스 · 대표 정보","https://search.naver.com/search.naver?query="+q];
- const naverMap=["네이버 지도 · 위치와 길찾기","https://map.naver.com/p/search/"+encodeURIComponent(t)];
- if(t.includes("제주돌문화공원")) return [naverPlace,["제주돌문화공원 공식 홈페이지","https://www.jeju.go.kr/jejustonepark/index.htm"]];
- if(t.includes("함덕해수욕장")) return [naverPlace,["비짓제주 관광 소개","https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500693"]];
- if(t.includes("동백포레스트")) return [naverPlace,["비짓제주 관광 소개","https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000008003"]];
- if(t.includes("표선해수욕장")) return [naverPlace,["비짓제주 관광 소개","https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000001196"]];
- if(t.includes("제주공항")) return [naverPlace,["한국공항공사 제주공항 안내","https://www.airport.co.kr/jeju/main.do"]];
- if(t.includes("제주순풍해장국")||t.includes("순풍해장국")) return [["네이버 플레이스 · 공항본점","https://map.naver.com/p/entry/place/1530008643"],["비짓제주 공식 식당 소개","https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000012577"]];
- if(t.includes("함덕 계절식탁")||t.includes("삼대해녀의집")) return [naverPlace,naverMap];
- if(t.includes("스타벅스")) return [naverPlace,naverMap];
- if(t.includes("사이프러스")||t.includes("한화리조트")||t.includes("해비치")) return [naverPlace,naverMap];
- return [naverPlace,naverMap];
+ const exactName =
+  t.includes("순풍해장국") ? "제주순풍해장국 공항본점" :
+  t.includes("계절식탁") ? "계절식탁 함덕점" :
+  t.includes("삼대해녀의집") ? "삼대해녀의집 성산본점" :
+  t.includes("동백포레스트") ? "동백포레스트 제주" :
+  t.includes("스타벅스") ? "스타벅스 더제주송당파크R" :
+  t.includes("사이프러스") ? "사이프러스 골프앤리조트 제주" :
+  t.includes("한화리조트") ? "한화리조트 제주" :
+  t.includes("해비치") ? "해비치 호텔앤드리조트 제주" :
+  t.includes("제주돌문화공원") ? "제주돌문화공원" :
+  t.includes("함덕해수욕장") ? "함덕해수욕장" :
+  t.includes("표선해수욕장") ? "표선해수욕장" :
+  t.includes("제주공항") ? "제주국제공항" : t;
+ const query=encodeURIComponent(exactName);
+ const place=["네이버 플레이스 · "+exactName,"https://search.naver.com/search.naver?query="+query];
+ const map=["네이버 지도 · "+exactName,"https://map.naver.com/p/search/"+query];
+ if(t.includes("제주돌문화공원")) return [place,["제주돌문화공원 공식 홈페이지","https://www.jeju.go.kr/jejustonepark/index.htm"]];
+ if(t.includes("함덕해수욕장")) return [place,["비짓제주 관광 소개","https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500693"]];
+ if(t.includes("동백포레스트")) return [place,["비짓제주 관광 소개","https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000008003"]];
+ if(t.includes("표선해수욕장")) return [place,["비짓제주 관광 소개","https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000001196"]];
+ if(t.includes("제주공항")) return [place,["한국공항공사 제주공항 안내","https://www.airport.co.kr/jeju/main.do"]];
+ if(t.includes("순풍해장국")) return [place,["비짓제주 공식 식당 소개","https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000012577"]];
+ return [place,map];
 }
 function placeIntro(title,desc){
  const t=String(title);
