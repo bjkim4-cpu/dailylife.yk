@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173c35"><meta name="description" content="2026년 12월 11일부터 14일까지 제주 3박 4일 여행 일정과 지도">
+<title>JEJU WINTER TRIP · 제주 3박 4일</title>
+<style>
+:root{--ink:#20342e;--muted:#718078;--green:#244d42;--cream:#f6f4ed;--line:#e4e7df;--gold:#c49a5a}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;line-height:1.55}
+header{background:linear-gradient(145deg,#173c35,#56776a);color:white;padding:30px 20px 26px;border-radius:0 0 26px 26px}
+.wrap{max-width:760px;margin:auto;padding:0 16px 40px}.eyebrow{font-size:11px;letter-spacing:2px;opacity:.8;font-weight:700}.hero h1{font-family:Georgia,serif;font-weight:500;font-size:36px;line-height:1.1;margin:10px 0}.hero p{margin:8px 0 0;color:#e0e9e2;font-size:14px}.chips{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}.chip{border:1px solid #ffffff55;border-radius:30px;padding:6px 11px;font-size:12px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:18px 0}.tab{border:1px solid var(--line);background:white;border-radius:13px;padding:11px 4px;color:var(--ink);font-weight:700}.tab small{display:block;color:var(--muted);font-weight:500;font-size:10px}.tab.active{background:var(--green);color:white;border-color:var(--green)}.tab.active small{color:#d7e5dd}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 4px 18px #1c38200a}.dayhead{display:flex;justify-content:space-between;gap:12px;align-items:start}.dayhead h2{font-size:22px;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:4px}.stay{font-size:11px;background:#edf3ed;color:#355b49;border-radius:20px;padding:6px 9px;white-space:nowrap}
+.timeline{margin-top:18px}.item{display:grid;grid-template-columns:74px 1fr;gap:12px;position:relative;padding:0 0 20px}.item:not(:last-child):before{content:"";position:absolute;left:80px;top:24px;bottom:0;border-left:1px solid #d9e0d8}.time{font-size:12px;font-weight:800;color:var(--green);padding-top:3px}.event{position:relative;padding-left:18px}.event:before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;background:var(--gold);border-radius:50%;box-shadow:0 0 0 4px #f5efe3}.event strong{display:block;font-size:15px}.event p{font-size:13px;color:var(--muted);margin:3px 0 0}.tag{display:inline-block;font-size:10px;color:#49675a;background:#eef4ef;border-radius:5px;padding:2px 6px;margin:0 4px 4px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid var(--line);background:white;color:var(--green);border-radius:10px;padding:9px 12px;font-size:12px;font-weight:700}.btn.primary{background:var(--green);border-color:var(--green);color:white}
+.maplink{display:block;border-radius:14px;background:#eaf0e9;padding:15px;text-decoration:none;color:var(--green);margin-top:12px}.maplink b{display:block}.maplink span{font-size:12px;color:#61746a}
+.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.summary div{background:#f6f7f2;padding:12px;border-radius:12px;font-size:13px}.summary b{display:block;margin-bottom:3px}.note{font-size:12px;color:var(--muted);background:#faf8f2;padding:12px;border-radius:12px;margin-top:14px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px 0}
+@media(min-width:600px){header{padding:42px 24px}.hero h1{font-size:44px}.wrap{padding-left:22px;padding-right:22px}}
+</style></head>
+<body>
+<header><div class="wrap hero"><div class="eyebrow">WINTER ESCAPE · JEJU ISLAND</div><h1>제주, 겨울의 여행</h1><p>2026년 12월 11일 금요일 — 14일 월요일 · 3박 4일</p><div class="chips"><span class="chip">아점 · 저녁 중심</span><span class="chip">하루 관광 2곳 내외</span><span class="chip">렌터카 이동 기준</span></div></div></header>
+<main class="wrap">
+<div class="tabs" role="tablist"><button class="tab active" data-day="0">11일<small>금 · 도착</small></button><button class="tab" data-day="1">12일<small>토 · 동부</small></button><button class="tab" data-day="2">13일<small>일 · 해안</small></button><button class="tab" data-day="3">14일<small>월 · 출발</small></button></div>
+<div id="daycontent"></div>
+<section class="panel"><h3 style="margin:0 0 12px">여행 한눈에 보기</h3><div class="summary"><div><b>12/11 · 첫날</b>공항 → 육내장 → 사이프러스</div><div><b>12/12 · 둘째 날</b>돌문화공원 → 송당 스타벅스 → 한화</div><div><b>12/13 · 셋째 날</b>함덕 → 섭지코지 → 삼대해녀의집 → 해비치</div><div><b>12/14 · 마지막 날</b>표선해수욕장 → 공항 · 13:00 출발</div></div></section>
+<section class="panel"><h3 style="margin:0 0 8px">숙소 일정</h3><div class="summary"><div><b>첫째 날</b>사이프러스 리조트</div><div><b>둘째 날</b>한화리조트 제주</div><div style="grid-column:1/-1"><b>셋째 날</b>해비치 호텔앤드리조트</div></div></section>
+<div class="actions"><button class="btn primary" id="share">여행 일정 공유하기</button><button class="btn" id="copy">일정 링크 복사</button></div>
+<div class="note">※ 식당의 정확한 위치·영업시간·휴무일과 숙소 체크인 시간은 방문 전 확인하세요. 이동시간은 교통 및 날씨에 따라 달라집니다. 12월 13일은 함덕에서 성산·표선까지 이동이 긴 날입니다.</div>
+<footer>JEJU WINTER TRIP · 여행 전 최신 영업정보와 교통상황 확인</footer>
+</main>
+<script>
+const days=[
+{date:"12월 11일 · 금요일",title:"제주 도착과 첫 저녁",stay:"사이프러스 리조트",desc:"공항 도착 후 육내장 식사부터 시작합니다.",items:[
+["16:00","제주공항 도착","수하물 수령 및 렌터카 수령"],
+["17:00–18:00","저녁 · 순풍해장국 공항본점","첫 식사: 고사리 육내탕 / 공항점 저녁 영업 여부 사전 확인"],
+["18:00–19:00","사이프러스 리조트 이동","체크인 및 휴식"],
+["19:00 이후","숙소 휴식","첫날은 별도 관광 없이 여유롭게"]],map:"https://www.google.com/maps/dir/?api=1&origin=Jeju+International+Airport&destination=순풍해장국+공항본점&travelmode=driving"},
+{date:"12월 12일 · 토요일",title:"돌문화공원과 송당 카페",stay:"한화리조트 제주",desc:"제주 돌문화와 자연을 즐기고 송당에서 커피 타임.",items:[
+["10:00–11:00","아점 · 성읍/표선 인근 향토음식","고기국수·몸국 등 제주 향토음식 후보"],
+["12:00–13:30","관광 ① · 제주돌문화공원","돌문화와 설문대할망 신화, 야외 산책"],
+["14:00–15:30","관광 ② · 스타벅스 더제주송당파크R","건축 공간과 커피·디저트"],
+["15:30–16:30","한화리조트 이동 및 체크인","숙소에서 휴식"],
+["18:00–19:30","저녁 · 한화리조트 또는 인근 식당","당일 운영 식당 확인 후 선택"]],map:"https://www.google.com/maps/dir/?api=1&origin=제주돌문화공원&destination=한화리조트+제주&waypoints=스타벅스+더제주송당파크R&travelmode=driving"},
+{date:"12월 13일 · 일요일",title:"함덕 바다와 성산 해녀 음식",stay:"해비치 호텔앤드리조트",desc:"해안 풍경 두 곳을 둘러보고 해녀 음식으로 저녁.",items:[
+["10:30–11:30","아점 · 함덕 계절식탁","갈치요리 등 메뉴 확인"],
+["11:30–12:30","관광 ① · 함덕해수욕장","바닷가 산책과 사진 촬영"],
+["13:30–14:30","관광 ② · 섭지코지","해안 절경과 등대 주변 산책"],
+["15:00–16:30","표선 방향 이동 및 휴식","교통 상황에 따라 시간 조정"],
+["17:00–18:30","저녁 · 삼대해녀의집","해산물 모둠·전복죽 등 / 저녁 영업 여부 확인"],
+["18:30 이후","해비치 이동 및 체크인","호텔 휴식"]],map:"https://www.google.com/maps/dir/?api=1&origin=함덕+계절식탁&destination=해비치+호텔앤드리조트&waypoints=함덕해수욕장%7C섭지코지%7C삼대해녀의집&travelmode=driving"},
+{date:"12월 14일 · 월요일",title:"표선의 아침과 귀국",stay:"13:00 제주 출발",desc:"호텔 조식 후 가까운 바다를 산책하고 공항으로 이동.",items:[
+["07:30–08:30","아침 · 해비치 호텔 조식","조식 미이용 시 간단한 식사로 대체"],
+["08:30–09:15","관광 ① · 표선해수욕장","마지막 제주 바다 산책"],
+["09:15–10:00","호텔 복귀 및 체크아웃","짐과 소지품 확인"],
+["10:00–11:30","제주공항 이동 및 렌터카 반납","교통·반납 절차 고려해 여유 있게"],
+["11:30–12:30","공항 수속","탑승 준비"],
+["13:00","제주 출발","여행 종료"]],map:"https://www.google.com/maps/dir/?api=1&origin=해비치+호텔앤드리조트&destination=제주국제공항&waypoints=표선해수욕장&travelmode=driving"}
+];
+function render(i){const d=days[i];document.querySelectorAll(".tab").forEach((b,n)=>b.classList.toggle("active",n===i));document.getElementById("daycontent").innerHTML='<section class="panel"><div class="dayhead"><div><div class="eyebrow" style="color:#9a825c">DAY 0'+(i+1)+'</div><h2>'+d.date+'</h2><div class="sub">'+d.title+'</div></div><span class="stay">'+d.stay+'</span></div><p class="sub" style="margin-top:14px">'+d.desc+'</p><div class="timeline">'+d.items.map(x=>'<div class="item"><div class="time">'+x[0]+'</div><div class="event"><strong>'+x[1]+'</strong><p>'+x[2]+'</p></div></div>').join('')+'</div><a class="maplink" href="'+d.map+'" target="_blank" rel="noopener"><b>📍 오늘의 이동 경로를 지도에서 보기</b><span>Google 지도에서 경로와 예상 소요시간 확인 ↗</span></a></section>'}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>render(Number(b.dataset.day))));render(0);
+document.getElementById("share").addEventListener("click",async()=>{const data={title:"제주 겨울 여행 일정",text:"2026년 12월 11~14일 제주 3박 4일 여행 일정과 날짜별 지도입니다.",url:location.href};if(navigator.share){try{await navigator.share(data)}catch(e){}}else{await navigator.clipboard.writeText(location.href);alert("링크를 복사했습니다.")}});
+document.getElementById("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href);alert("여행 앱 링크를 복사했습니다. 카카오톡에 붙여넣어 공유하세요.")}catch(e){prompt("아래 링크를 복사하세요",location.href)}});
+</script></body></html>
