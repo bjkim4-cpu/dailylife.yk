@@ -30,10 +30,13 @@ export default {
     const y = Number(url.searchParams.get("y"));
     const radius = Math.min(20000, Math.max(500, Number(url.searchParams.get("radius") || 18000)));
     const page = Math.min(3, Math.max(1, Number(url.searchParams.get("page") || 1)));
+    const category = url.searchParams.get("category") || "";
+    if (category && !["AT4", "FD6", "CE7"].includes(category)) return Response.json({ error: "Unsupported category." }, { status: 400, headers });
     const api = new URL("https://dapi.kakao.com/v2/local/search/keyword.json");
     api.searchParams.set("query", query);
     api.searchParams.set("size", "15");
     api.searchParams.set("page", String(page));
+    if (category) api.searchParams.set("category_group_code", category);
     if (Number.isFinite(x) && Number.isFinite(y) && x >= 124 && x <= 132 && y >= 33 && y <= 39) {
       api.searchParams.set("x", String(x));
       api.searchParams.set("y", String(y));
