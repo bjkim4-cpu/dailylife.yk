@@ -146,7 +146,7 @@ state={title:region+" "+daysCount+"일 여행",region,start,end,memo:"OpenStreet
 const km=(p1,p2)=>{const rad=x=>x*Math.PI/180,dl=rad(p2.lat-p1.lat),dn=rad(p2.lon-p1.lon),v=Math.sin(dl/2)**2+Math.cos(rad(p1.lat))*Math.cos(rad(p2.lat))*Math.sin(dn/2)**2;return 6371*2*Math.atan2(Math.sqrt(v),Math.sqrt(1-v))};
 for(let i=0;i<daysCount;i++){let a=usedA.slice(i*perDayAttractions,(i+1)*perDayAttractions),f=usedF.slice(i*perDayFoods,(i+1)*perDayFoods),current={lat,lon};const nearest=arr=>{if(!arr.length)return null;arr.sort((x,y)=>km(current,x)-km(current,y));const chosen=arr.shift();current={lat:chosen.lat,lon:chosen.lon};return chosen};const picks=[];const a1=nearest(a);if(a1)picks.push({...a1,time:"10:00"});const f1=nearest(f);if(f1)picks.push({...f1,time:"12:00"});const a2=nearest(a);if(a2)picks.push({...a2,time:"15:00"});const f2=nearest(f);if(f2)picks.push({...f2,time:"18:00"});state.days[i].stops=picks}
 $("titleInput").value=state.title;$("regionInput").value=region;$("startInput").value=start;$("endInput").value=end;$("memoInput").value=state.memo;selected=0;render();saveLocal();setView("overview");
-setStatus("완료: 관광지 "+usedA.length+"곳, 식당·카페 "+usedF.length+"곳을 "+daysCount+"일 일정 초안으로 구성했습니다. 데이터 출처: OpenStreetMap. 실제 영업·인기 순위·도로 동선은 보증하지 않습니다.");toast("지역 기반 일정 초안을 만들었습니다.");
+setStatus("완료: 관광지 "+usedA.length+"곳, 식당·카페 "+usedF.length+"곳을 "+daysCount+"일 일정 초안으로 구성했습니다. 데이터 출처: "+(proxy?"Kakao Local":"OpenStreetMap")+"."+ (proxy?" 장소 상세 링크와 전화번호를 함께 표시합니다.":" 카카오 프록시를 연결하면 국내 장소 검색의 상세정보를 추가할 수 있습니다.")+" 평점·리뷰 수·실제 영업 여부·도로 이동시간은 제공 또는 보증하지 않습니다.");toast("지역 기반 일정 초안을 만들었습니다.");
 }catch(e){setStatus("자동 일정 생성 실패: "+e.message);toast(e.message)}finally{btn.disabled=false;btn.textContent="지역·기간만으로 일정 자동 추천"}
 }
 $("autoPlanBtn").onclick=discoverAndBuild;
