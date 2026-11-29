@@ -68,9 +68,36 @@ for(const name of names){if(name.length<2)continue;const kind=/(식당|해녀|�
 $("titleInput").value=state.title;$("regionInput").value=state.region;$("startInput").value=state.start;$("endInput").value=state.end;$("memoInput").value=state.memo;selected=0;render();saveLocal();setView("overview");toast("일정을 구성했습니다. 날짜·숙소 배정을 확인해 주세요.")
 }
 $("parseBtn").onclick=parseNatural;
+function extractAutoPrompt(){
+const raw=$("rawInput").value.trim();if(!raw)return false;
+const lines=raw.split(/\n+/).map(x=>x.trim()).filter(Boolean),all=lines.join(" ");
+let region=$("regionInput").value.trim(),start=$("startInput").value,end=$("endInput").value;
+const yearNow=new Date().getFullYear();
+const iso=(y,m,d)=>String(y).padStart(4,"0")+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+const known=all.match(/제주(?:도)?|부산|강릉|전주|경주|서울|속초|여수|통영|대구|대전|광주|인천|수원|춘천|안동|포항|목포|군산|남해|거제|울산|평창|양양|순천|담양|공주|부여|파주|가평|안동/);
+if(!region&&known)region=known[0];
+if(!region){let first=lines[0]||"",m=first.match(/^([가-힣A-Za-z·]+(?:시|도|군|구)?)/);if(m&&!/^(20\d{2}|여행|일정)$/.test(m[1]))region=m[1]}
+let y=yearNow,m1,d1,m2,d2;
+let range=all.match(/(20\d{2})[.\/-](\d{1,2})[.\/-](\d{1,2})\s*(?:부터|~|-|∼|–|to)\s*(?:(20\d{2})[.\/-])?(\d{1,2})[.\/-](\d{1,2})/);
+if(range){y=+range[1];m1=+range[2];d1=+range[3];let y2=+(range[4]||y);m2=+range[5];d2=+range[6];start=start||iso(y,m1,d1);end=end||iso(y2,m2,d2)}
+if(!start||!end){
+range=all.match(/(20\d{2})?\s*(\d{1,2})월\s*(\d{1,2})일\s*(?:부터|~|-|∼|–|to)\s*(?:(\d{1,2})월\s*)?(\d{1,2})일/);
+if(range){y=+(range[1]||yearNow);m1=+range[2];d1=+range[3];m2=+(range[4]||m1);d2=+range[5];if(m2<m1)y++;start=start||iso(+(range[1]||yearNow),m1,d1);end=end||iso(y,m2,d2)}
+}
+if(!start||!end){
+const dates=[...all.matchAll(/(20\d{2})[.\/-](\d{1,2})[.\/-](\d{1,2})|(\d{1,2})월\s*(\d{1,2})일/g)];
+if(dates.length>=2){const parse=m=>m[1]?iso(+m[1],+m[2],+m[3]):iso(yearNow,+m[4],+m[5]);start=start||parse(dates[0]);end=end||parse(dates[1])}
+}
+if(!start||!end){const m=all.match(/(\d{1,2})일\s*(?:출발|부터)\s*(?:~|-|∼|–|부터)?\s*(\d{1,2})일/);if(m){let mo=new Date().getMonth()+1;start=start||iso(yearNow,mo,+m[1]);end=end||iso(yearNow,mo+(+m[2]<+m[1]?1:0),+m[2])}}
+if(region)$("regionInput").value=region;
+if(start)$("startInput").value=start;
+if(end)$("endInput").value=end;
+if(region&&start&&end){if(!$("titleInput").value.trim())$("titleInput").value=region+" 여행";return true}
+return false
+}
 async function discoverAndBuild(){
-const region=$("regionInput").value.trim(),start=$("startInput").value,end=$("endInput").value;
-if(!region||!start||!end){toast("지역, 출발일, 도착일을 먼저 입력해 주세요.");setView("input");return}
+extractAutoPrompt();const region=$("regionInput").value.trim(),start=$("startInput").value,end=$("endInput").value;
+if(!region||!start||!end){toast("프롬프트에 지역과 여행 기간을 입력해 주세요. 예: 부산 12월 11일부터 14일까지");setView("input");return}
 if(new Date(end)<new Date(start)){toast("도착일은 출발일 이후여야 합니다.");return}
 const daysCount=Math.floor((new Date(end+"T12:00:00")-new Date(start+"T12:00:00"))/86400000)+1;
 if(daysCount>14){toast("자동 추천은 14일 이내 여행을 지원합니다.");return}
