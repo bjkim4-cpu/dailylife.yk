@@ -158,7 +158,48 @@ const usedA=attractions.slice(0,Math.min(attractions.length,perDayAttractions*da
 const usedF=foods.slice(0,Math.min(foods.length,perDayFoods*daysCount));
 state={title:region+" "+daysCount+"일 여행",region,start,end,memo:"OpenStreetMap 장소 데이터로 자동 추천한 일정 초안입니다. 영업 여부·휴무일·예약·실제 이동시간은 방문 전 확인하세요.",days:[],stays:[],unassigned:[]};ensureDays();
 const km=(p1,p2)=>{const rad=x=>x*Math.PI/180,dl=rad(p2.lat-p1.lat),dn=rad(p2.lon-p1.lon),v=Math.sin(dl/2)**2+Math.cos(rad(p1.lat))*Math.cos(rad(p2.lat))*Math.sin(dn/2)**2;return 6371*2*Math.atan2(Math.sqrt(v),Math.sqrt(1-v))};
-for(let i=0;i<daysCount;i++){let a=usedA.slice(i*perDayAttractions,(i+1)*perDayAttractions),f=usedF.slice(i*perDayFoods,(i+1)*perDayFoods),current={lat,lon};const nearest=arr=>{if(!arr.length)return null;arr.sort((x,y)=>km(current,x)-km(current,y));const chosen=arr.shift();current={lat:chosen.lat,lon:chosen.lon};return chosen};const picks=[];const a1=nearest(a);if(a1)picks.push({...a1,time:"10:00"});const f1=nearest(f);if(f1)picks.push({...f1,time:"12:00"});const a2=nearest(a);if(a2)picks.push({...a2,time:"15:00"});const f2=nearest(f);if(f2)picks.push({...f2,time:"18:00"});state.days[i].stops=picks}
+// 날짜별 권역을 먼저 나누고, 각 날짜 안에서는 가까운 장소를 이어 붙인다.
+const anchors=[];
+const seedPool=[...usedA,...usedF];
+if(seedPool.length){
+  anchors.push(seedPool[0]);
+  while(anchors.length<daysCount&&anchors.length<seedPool.length){
+    let best=null,bestDistance=-1;
+    for(const candidate of seedPool){
+      if(anchors.includes(candidate))continue;
+      const nearestAnchor=Math.min(...anchors.map(anchor=>km(candidate,anchor)));
+      if(nearestAnchor>bestDistance){best=candidate;bestDistance=nearestAnchor}
+    }
+    if(!best)break;
+    anchors.push(best);
+  }
+}
+while(anchors.length<daysCount)anchors.push({lat,lon});
+const dayAttractions=Array.from({length:daysCount},()=>[]);
+const dayFoods=Array.from({length:daysCount},()=>[]);
+const remainingA=[...usedA],remainingF=[...usedF];
+for(let i=0;i<daysCount;i++){
+  const take=(pool,target,count)=>{
+    for(let n=0;n<count&&pool.length;n++){
+      pool.sort((x,y)=>km(anchors[i],x)-km(anchors[i],y));
+      target.push(pool.shift());
+    }
+  };
+  take(remainingA,dayAttractions[i],perDayAttractions);
+  take(remainingF,dayFoods[i],perDayFoods);
+}
+const timeSlots=["09:30","11:30","13:30","15:30","18:00"];
+for(let i=0;i<daysCount;i++){
+  let a=dayAttractions[i],f=dayFoods[i],current=anchors[i],picks=[];
+  while(a.length||f.length){
+    const pool=a.length&&f.length?(picks.length%2===0?a:f):(a.length?a:f);
+    pool.sort((x,y)=>km(current,x)-km(current,y));
+    const chosen=pool.shift();
+    current=chosen;
+    picks.push({...chosen,time:timeSlots[Math.min(picks.length,timeSlots.length-1)]});
+  }
+  state.days[i].stops=picks;
+}
 $("titleInput").value=state.title;$("regionInput").value=region;$("startInput").value=start;$("endInput").value=end;$("memoInput").value=state.memo;selected=0;render();saveLocal();setView("overview");
 setStatus("완료: 관광지 "+usedA.length+"곳, 식당·카페 "+usedF.length+"곳을 "+daysCount+"일 일정 초안으로 구성했습니다. 데이터 출처: "+(proxy?"Kakao Local":"OpenStreetMap")+"."+ (proxy?" 장소 상세 링크와 전화번호를 함께 표시합니다.":" 카카오 프록시를 연결하면 국내 장소 검색의 상세정보를 추가할 수 있습니다.")+" 평점·리뷰 수·실제 영업 여부·도로 이동시간은 제공 또는 보증하지 않습니다.");toast("지역 기반 일정 초안을 만들었습니다.");
 }catch(e){setStatus("자동 일정 생성 실패: "+e.message);toast(e.message)}finally{btn.disabled=false;btn.textContent="지역·기간만으로 일정 자동 추천"}
