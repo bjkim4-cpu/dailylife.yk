@@ -44,7 +44,7 @@ header{background:linear-gradient(145deg,#173c35,#56776a);color:white;padding:30
 <div class="panel route-search">
 <label for="destinationSelect">목적지 선택</label>
 <select id="destinationSelect">
-<option value="순풍해장국 공항본점">순풍해장국 공항본점</option><option value="사이프러스 리조트">사이프러스 리조트</option><option value="제주돌문화공원">제주돌문화공원</option><option value="스타벅스 더제주송당파크R">스타벅스 더제주송당파크R</option><option value="한화리조트 제주">한화리조트 제주</option><option value="함덕 계절식탁">함덕 계절식탁</option><option value="함덕해수욕장">함덕해수욕장</option><option value="섭지코지">섭지코지</option><option value="삼대해녀의집">삼대해녀의집</option><option value="해비치 호텔앤드리조트">해비치 호텔앤드리조트</option><option value="표선해수욕장">표선해수욕장</option><option value="제주국제공항">제주국제공항</option>
+<option value="순풍해장국 공항본점">순풍해장국 공항본점</option><option value="사이프러스 리조트">사이프러스 리조트</option><option value="제주돌문화공원">제주돌문화공원</option><option value="스타벅스 더제주송당파크R">스타벅스 더제주송당파크R</option><option value="한화리조트 제주">한화리조트 제주</option><option value="함덕 계절식탁">함덕 계절식탁</option><option value="함덕해수욕장">함덕해수욕장</option><option value="동백포레스트">동백포레스트</option><option value="삼대해녀의집">삼대해녀의집</option><option value="해비치 호텔앤드리조트">해비치 호텔앤드리조트</option><option value="표선해수욕장">표선해수욕장</option><option value="제주국제공항">제주국제공항</option>
 </select>
 <a id="currentRouteLink" class="maplink" href="https://www.google.com/maps/dir/?api=1&origin=My+Location&destination=제주국제공항&travelmode=driving" target="_blank" rel="noopener"><b>📍 현재 위치에서 목적지까지 길찾기</b><span>Google 지도에서 실시간 경로와 교통상황 확인 ↗</span></a>
 <p class="maphint">현재 위치는 Google 지도에서 휴대폰 위치 권한을 허용하면 출발점으로 사용할 수 있습니다.</p>
@@ -67,7 +67,7 @@ starbucks:{name:"스타벅스 더제주송당파크R",ll:[33.43557,126.73137],da
 hanwha:{name:"한화리조트 제주",ll:[33.44899,126.63741],day:1},
 season:{name:"함덕 계절식탁",ll:[33.5432,126.6695],day:2},
 hamdeok:{name:"함덕해수욕장",ll:[33.5435,126.6690],day:2},
-seopjikoji:{name:"섭지코지",ll:[33.4241,126.9270],day:2},
+dongbaek:{name:"동백포레스트",ll:[33.3108,126.7060],day:2},
 samdae:{name:"삼대해녀의집 성산본점",ll:[33.406708,126.906525],day:2},
 haevichi:{name:"해비치 호텔앤드리조트",ll:[33.3245,126.8430],day:2},
 pyoseon:{name:"표선해수욕장",ll:[33.3260,126.8320],day:3}
@@ -75,7 +75,7 @@ pyoseon:{name:"표선해수욕장",ll:[33.3260,126.8320],day:3}
 const routeDays=[
 {color:"#c18b4c",keys:["airport","sunpung","cypress"]},
 {color:"#5b8a70",keys:["food2","stone","starbucks","hanwha"]},
-{color:"#5286a0",keys:["season","hamdeok","seopjikoji","samdae","haevichi"]},
+{color:"#5286a0",keys:["season","hamdeok","dongbaek","samdae","haevichi"]},
 {color:"#8a75a8",keys:["haevichi","pyoseon","airport"]}
 ];
 let overallMap,dailyMap,overallLayers=[],dailyLayers=[];
@@ -105,13 +105,14 @@ const days=[
 ["14:00–15:30","관광 ② · 스타벅스 더제주송당파크R","건축 공간과 커피·디저트"],
 ["15:30–16:30","한화리조트 이동 및 체크인","숙소에서 휴식"],
 ["18:00–19:30","저녁 · 한화리조트 또는 인근 식당","당일 운영 식당 확인 후 선택"]],map:"https://www.google.com/maps/dir/?api=1&origin=제주돌문화공원&destination=한화리조트+제주&waypoints=스타벅스+더제주송당파크R&travelmode=driving"},
-{date:"12월 13일 · 일요일",title:"함덕 바다와 성산 해녀 음식",stay:"해비치 호텔앤드리조트",desc:"해안 풍경 두 곳을 둘러보고 해녀 음식으로 저녁.",items:[
+{date:"12월 13일 · 일요일",title:"함덕 바다와 겨울 동백꽃",stay:"해비치 호텔앤드리조트",desc:"함덕 바다를 산책하고 동백포레스트에서 겨울 동백꽃을 감상한 뒤 저녁 식사.",items:[
 ["10:30–11:30","아점 · 함덕 계절식탁","갈치요리 등 메뉴 확인"],
 ["11:30–12:30","관광 ① · 함덕해수욕장","바닷가 산책과 사진 촬영"],
-["13:30–14:30","관광 ② · 섭지코지","해안 절경과 등대 주변 산책"],
-["15:00–16:30","표선 방향 이동 및 휴식","교통 상황에 따라 시간 조정"],
+["13:30–15:00","관광 ② · 동백포레스트","남원읍의 동백 정원에서 겨울 동백꽃 감상과 산책"],
+["15:00–16:00","표선 방향 이동 및 휴식","동백포레스트에서 해비치 방향으로 이동"],
+
 ["17:00–18:30","저녁 · 삼대해녀의집","해산물 모둠·전복죽 등 / 저녁 영업 여부 확인"],
-["18:30 이후","해비치 이동 및 체크인","호텔 휴식"]],map:"https://www.google.com/maps/dir/?api=1&origin=함덕+계절식탁&destination=해비치+호텔앤드리조트&waypoints=함덕해수욕장%7C섭지코지%7C삼대해녀의집&travelmode=driving"},
+["18:30 이후","해비치 이동 및 체크인","호텔 휴식"]],map:"https://www.google.com/maps/dir/?api=1&origin=함덕+계절식탁&destination=해비치+호텔앤드리조트&waypoints=함덕해수욕장%7C동백포레스트%7C삼대해녀의집&travelmode=driving"},
 {date:"12월 14일 · 월요일",title:"표선의 아침과 귀국",stay:"13:00 제주 출발",desc:"호텔 조식 후 가까운 바다를 산책하고 공항으로 이동.",items:[
 ["07:30–08:30","아침 · 해비치 호텔 조식","조식 미이용 시 간단한 식사로 대체"],
 ["08:30–09:15","관광 ① · 표선해수욕장","마지막 제주 바다 산책"],
