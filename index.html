@@ -81,7 +81,7 @@ const routeDays=[
 {color:"#5286a0",keys:["season","hamdeok","dongbaek","samdae","haevichi"]},
 {color:"#8a75a8",keys:["haevichi","pyoseon","airport"]}
 ];
-let overallMap,dailyMap,overallLayers=[],dailyLayers=[];
+let overallMap,dailyMap,overallLayers=[],dailyLayers=[],activeDay=0;
 function markerIcon(color,label){return L.divIcon({className:"",html:'<div style="background:'+color+';color:white;border:2px solid white;border-radius:18px;min-width:27px;height:27px;padding:3px 7px;text-align:center;font-size:12px;font-weight:900;box-shadow:0 1px 5px #0005">'+label+'</div>',iconSize:[30,30],iconAnchor:[15,15]});}
 function makeMap(id){const m=L.map(id,{scrollWheelZoom:false}).setView([33.42,126.70],10);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);return m;}
 function drawRoutes(map,selectedDay){const layers=[];const chosen=selectedDay===null?routeDays:routeDays.filter((r,i)=>i===selectedDay);chosen.forEach((r)=>{const idx=routeDays.indexOf(r);const pts=r.keys.map(k=>mapPlaces[k]);pts.forEach((p,j)=>{const marker=L.marker(p.ll,{icon:markerIcon(r.color,String(idx+1)+"-"+(j+1))}).bindPopup('<b>'+p.name+'</b><br>DAY '+(p.day+1));marker.addTo(map);layers.push(marker);});const line=L.polyline(pts.map(p=>p.ll),{color:r.color,weight:5,opacity:.88,dashArray:"8 6"}).addTo(map);layers.push(line);});if(selectedDay===null){const bounds=L.latLngBounds(chosen.flatMap(r=>r.keys.map(k=>mapPlaces[k].ll)));map.fitBounds(bounds.pad(.12));}else{const r=routeDays[selectedDay];map.fitBounds(L.latLngBounds(r.keys.map(k=>mapPlaces[k].ll)).pad(.28));}return layers;}
