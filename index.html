@@ -152,22 +152,10 @@ function escapeHtml(v){return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;
 function wireEditor(i){document.getElementById("saveDay").addEventListener("click",()=>{const lines=document.getElementById("editItems").value.split("\n").map(x=>x.trim()).filter(Boolean);const items=lines.map(line=>{const p=line.split("|").map(x=>x.trim());return [p[0]||"",p[1]||"",p.slice(2).join(" | ")||""];});if(!items.length){alert("시간별 일정을 한 줄 이상 입력해 주세요.");return;}days[i]={...days[i],date:document.getElementById("editDate").value,title:document.getElementById("editTitle").value,stay:document.getElementById("editStay").value,desc:document.getElementById("editDesc").value,items};if(saveDays()){render(i);alert("일정이 저장되고 화면에 반영됐습니다.");}});document.getElementById("resetDay").addEventListener("click",()=>{if(confirm("이 날짜의 변경 내용을 원래 일정으로 되돌릴까요?")){localStorage.removeItem("jejuTripDays2026");location.reload();}});}
 loadSavedDays();
 function placeInfoUrl(title){
- const links=[
- ["제주돌문화공원","https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500547"],
- ["함덕해수욕장","https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500693"],
- ["동백포레스트","https://cameliaforest.com/main.php?lang=ko"],
- ["삼대해녀의집","https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000021424"],
- ["표선해수욕장","https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000001196"],
- ["스타벅스 더제주송당파크R","https://www.starbucks.co.kr/store/store_map.do?in_biz_cd=4304"],
- ["순풍해장국","https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000012577"],
- ["함덕 계절식탁","https://www.diningcode.com/profile.php?rid=SFLf2X3Tb6U2"],
- ["사이프러스","https://cypress.co.kr/"],
- ["해비치","https://www.haevichi.com/jeju/ko/location"],
- ["한화리조트","https://www.hanwharesort.co.kr/"],
- ["제주공항","https://www.airport.co.kr/jeju/"]
- ];
- const hit=links.find(([name])=>String(title).includes(name));
- return hit?hit[1]:"https://search.naver.com/search.naver?query="+encodeURIComponent("제주 "+title+" 소개 관광정보");
+ const t=String(title);
+ if(t.includes("제주돌문화공원")) return "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500547";
+ if(t.includes("함덕해수욕장")) return "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500693";
+ return "https://search.naver.com/search.naver?query="+encodeURIComponent(t+" 제주 소개 관광정보");
 }
 function placeIntro(title,desc){
  const t=String(title);
