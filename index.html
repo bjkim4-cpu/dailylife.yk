@@ -20,7 +20,7 @@ header{background:linear-gradient(145deg,#173c35,#56776a);color:white;padding:30
 .summary{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.summary div{background:#f6f7f2;padding:12px;border-radius:12px;font-size:13px}.summary b{display:block;margin-bottom:3px}.note{font-size:12px;color:var(--muted);background:#faf8f2;padding:12px;border-radius:12px;margin-top:14px}
 .route-search label{display:block;font-size:13px;font-weight:800;margin-bottom:8px}.route-search select{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font:inherit}.view-section[hidden]{display:none!important}@media(min-width:600px){.mainnav{grid-template-columns:repeat(3,1fr)}.mainnav-btn{text-align:center}}footer{text-align:center;color:var(--muted);font-size:11px;padding:20px 0}
 @media(min-width:600px){header{padding:42px 24px}.hero h1{font-size:44px}.wrap{padding-left:22px;padding-right:22px}}
-.leaflet-map{height:390px;width:100%;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#e8eee9;margin:12px 0 8px;z-index:1}.leaflet-map iframe{display:block;width:100%;height:100%;border:0}.map-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;font-weight:800;margin:8px 0}.leaflet-popup-content{font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;font-size:13px}.leaflet-control-attribution{font-size:9px!important}@media(max-width:420px){.leaflet-map{height:340px}}.editor label{display:block;font-size:12px;font-weight:800;margin:12px 0 5px}.editor input,.editor textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;color:var(--ink);background:#fff}.editor textarea{resize:vertical;line-height:1.5}.editor .actions{margin-top:12px}</style></head>
+.leaflet-map{height:390px;width:100%;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#e8eee9;margin:12px 0 8px;z-index:1}.leaflet-map iframe{display:block;width:100%;height:100%;border:0}.map-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;font-weight:800;margin:8px 0}.leaflet-popup-content{font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;font-size:13px}.leaflet-control-attribution{font-size:9px!important}@media(max-width:420px){.leaflet-map{height:340px}}.editor label{display:block;font-size:12px;font-weight:800;margin:12px 0 5px}.editor input,.editor textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;color:var(--ink);background:#fff}.editor textarea{resize:vertical;line-height:1.5}.editor .actions{margin-top:12px}.place-link{display:inline-block;color:var(--green);font-weight:850;text-decoration:underline;text-decoration-color:#b9c9bd;text-underline-offset:4px;line-height:1.5;padding:3px 0}.place-link span{font-size:12px;color:#9a825c;margin-left:3px}.place-link:active{opacity:.65}</style></head>
 <body>
 <header><div class="wrap hero"><div class="eyebrow">WINTER ESCAPE · JEJU ISLAND</div><h1>제주, 겨울의 여행</h1><p>2026년 12월 11일 금요일 — 14일 월요일 · 3박 4일</p><div class="chips"><span class="chip">아점 · 저녁 중심</span><span class="chip">하루 관광 2곳 내외</span><span class="chip">렌터카 이동 기준</span></div></div></header>
 <main class="wrap">
@@ -151,6 +151,24 @@ function escapeText(v){return String(v).replace(/\\n/g," ").replace(/\\|/g,"/");
 function escapeHtml(v){return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function wireEditor(i){document.getElementById("saveDay").addEventListener("click",()=>{const lines=document.getElementById("editItems").value.split("\n").map(x=>x.trim()).filter(Boolean);const items=lines.map(line=>{const p=line.split("|").map(x=>x.trim());return [p[0]||"",p[1]||"",p.slice(2).join(" | ")||""];});if(!items.length){alert("시간별 일정을 한 줄 이상 입력해 주세요.");return;}days[i]={...days[i],date:document.getElementById("editDate").value,title:document.getElementById("editTitle").value,stay:document.getElementById("editStay").value,desc:document.getElementById("editDesc").value,items};if(saveDays()){render(i);alert("일정이 저장되고 화면에 반영됐습니다.");}});document.getElementById("resetDay").addEventListener("click",()=>{if(confirm("이 날짜의 변경 내용을 원래 일정으로 되돌릴까요?")){localStorage.removeItem("jejuTripDays2026");location.reload();}});}
 loadSavedDays();
+function placeInfoUrl(title){
+ const links=[
+ ["제주돌문화공원","https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500547"],
+ ["함덕해수욕장","https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500693"],
+ ["동백포레스트","https://cameliaforest.com/main.php?lang=ko"],
+ ["삼대해녀의집","https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000021424"],
+ ["표선해수욕장","https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000001196"],
+ ["스타벅스 더제주송당파크R","https://www.starbucks.co.kr/store/store_map.do?in_biz_cd=4304"],
+ ["순풍해장국","https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_200000000012577"],
+ ["함덕 계절식탁","https://www.diningcode.com/profile.php?rid=SFLf2X3Tb6U2"],
+ ["사이프러스","https://cypress.co.kr/"],
+ ["해비치","https://www.haevichi.com/jeju/ko/location"],
+ ["한화리조트","https://www.hanwharesort.co.kr/"],
+ ["제주공항","https://www.airport.co.kr/jeju/"]
+ ];
+ const hit=links.find(([name])=>String(title).includes(name));
+ return hit?hit[1]:"https://search.naver.com/search.naver?query="+encodeURIComponent("제주 "+title+" 소개 관광정보");
+}
 function placeIntro(title,desc){
  const t=String(title);
  const entries=[
@@ -176,7 +194,7 @@ function render(i){
   const d=days[i];
   updateDailyMap(i);
   document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",Number(b.dataset.day)===i));
-  const timeline=d.items.map(x=>'<div class="item"><div class="time">'+escapeHtml(x[0])+'</div><div class="event"><details class="place-info"><summary>'+escapeHtml(x[1])+'</summary><p>'+escapeHtml(placeIntro(x[1],x[2]))+'</p></details><p>'+escapeHtml(x[2])+'</p></div></div>').join("");
+  const timeline=d.items.map(x=>'<div class="item"><div class="time">'+escapeHtml(x[0])+'</div><div class="event"><a class="place-link" href="'+placeInfoUrl(x[1])+'" target="_blank" rel="noopener">'+escapeHtml(x[1])+' <span aria-hidden="true">↗ 소개 보기</span></a><p>'+escapeHtml(x[2])+'</p></div></div>').join("");
   document.getElementById("daycontent").innerHTML=
     '<section class="panel"><div class="dayhead"><div><div class="eyebrow">DAY 0'+(i+1)+'</div><h2>'+escapeHtml(d.date)+'</h2><div class="sub">'+escapeHtml(d.title)+'</div></div><span class="stay">'+escapeHtml(d.stay)+'</span></div><p class="sub" style="margin-top:14px">'+escapeHtml(d.desc)+'</p><div class="timeline">'+timeline+'</div><a class="maplink" href="'+d.map+'" target="_blank" rel="noopener"><b>📍 오늘의 실제 운전 경로 열기</b><span>Google 지도에서 길찾기 확인 ↗</span></a></section>'+editorMarkup(i);
   wireEditor(i);
@@ -184,7 +202,7 @@ function render(i){
 function renderAll(){
 document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
 document.getElementById("allDays").classList.add("active");
-document.getElementById("daycontent").innerHTML=days.map((d,i)=>'<section class="panel"><div class="dayhead"><div><div class="eyebrow" style="color:#9a825c">DAY 0'+(i+1)+'</div><h2>'+d.date+'</h2><div class="sub">'+d.title+'</div></div><span class="stay">'+d.stay+'</span></div><p class="sub" style="margin-top:12px">'+d.desc+'</p><div class="timeline">'+d.items.map(x=>'<div class="item"><div class="time">'+escapeHtml(x[0])+'</div><div class="event"><details class="place-info"><summary>'+escapeHtml(x[1])+'</summary><p>'+escapeHtml(placeIntro(x[1],x[2]))+'</p></details><p>'+escapeHtml(x[2])+'</p></div></div>').join('')+'</div><a class="maplink" href="'+d.map+'" target="_blank" rel="noopener"><b>📍 DAY 0'+(i+1)+' 이동 경로 지도</b><span>이 날짜의 장소와 운전 경로만 지도에서 확인 ↗</span></a></section>').join('');
+document.getElementById("daycontent").innerHTML=days.map((d,i)=>'<section class="panel"><div class="dayhead"><div><div class="eyebrow" style="color:#9a825c">DAY 0'+(i+1)+'</div><h2>'+d.date+'</h2><div class="sub">'+d.title+'</div></div><span class="stay">'+d.stay+'</span></div><p class="sub" style="margin-top:12px">'+d.desc+'</p><div class="timeline">'+d.items.map(x=>'<div class="item"><div class="time">'+escapeHtml(x[0])+'</div><div class="event"><a class="place-link" href="'+placeInfoUrl(x[1])+'" target="_blank" rel="noopener">'+escapeHtml(x[1])+' <span aria-hidden="true">↗ 소개 보기</span></a><p>'+escapeHtml(x[2])+'</p></div></div>').join('')+'</div><a class="maplink" href="'+d.map+'" target="_blank" rel="noopener"><b>📍 DAY 0'+(i+1)+' 이동 경로 지도</b><span>이 날짜의 장소와 운전 경로만 지도에서 확인 ↗</span></a></section>').join('');
 }
 document.querySelectorAll("[data-day]").forEach(b=>b.addEventListener("click",()=>render(Number(b.dataset.day))));
 function showView(name){document.querySelectorAll(".view-section").forEach(s=>s.hidden=s.id!=="view-"+name);document.querySelectorAll(".mainnav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===name));setTimeout(()=>{if(name==="overall"&&overallMap){overallMap.invalidateSize();overallMap.fitBounds(L.featureGroup(overallLayers).getBounds().pad(.12));}if(name==="daily"&&dailyMap){dailyMap.invalidateSize();updateDailyMap(activeDay);}},120);}
