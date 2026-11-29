@@ -95,9 +95,9 @@ if(!start){
   start=iso(today.getFullYear(),today.getMonth()+1,today.getDate());
 }
 if(!end){
-  const stay=all.match(/(\\d{1,2})\\s*박\\s*(\\d{1,2})\\s*일/);
-  const duration=all.match(/(\\d{1,2})\\s*일\\s*(?:여행|일정)/);
-  let days=stay?+stay[2]:(/당일치기|당일\\s*여행/.test(all)?1:(/주말/.test(all)?2:(duration?+duration[1]:2)));
+  const stay=all.match(/(\d{1,2})\s*박\s*(\d{1,2})\s*일/);
+  const duration=all.match(/(\d{1,2})\s*일\s*(?:여행|일정)/);
+  let days=stay?+stay[2]:(/당일치기|당일\s*여행/.test(all)?1:(/주말/.test(all)?2:(duration?+duration[1]:2)));
   days=Math.max(1,Math.min(14,days));
   const last=new Date(start+"T12:00:00");
   last.setDate(last.getDate()+days-1);
