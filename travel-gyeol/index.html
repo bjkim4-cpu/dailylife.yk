@@ -163,6 +163,7 @@ if(!center){const key=Object.keys(regionCenters).find(k=>region.includes(k));if(
 if(!center)throw new Error("지역 좌표를 찾지 못했습니다. 시·군·구 단위로 입력하거나 네트워크 연결을 확인해 주세요.");
 const lat=center.lat,lon=center.lon,found=[];
 const proxy=($("kakaoProxyInput")?.value||localStorage.getItem("travelgyeol.kakaoProxy")||"").trim().replace(/\/+$/,"");
+let lastData=null,lastError=null;
 const localSeed=localPlaceCatalog(region,rawPrompt);
 if(!proxy&&localSeed.length){found.push(...localSeed);setStatus("2/4 · 로컬 기본 데이터와 입력하신 장소 "+found.length+"곳을 불러왔습니다. 외부 검색 없이 일정 구성 중입니다.");}
 else if(proxy){
@@ -177,7 +178,7 @@ for(const d of payload.documents||[]){if(seen.has(d.id))continue;seen.add(d.id);
 }
 }else{
 setStatus("2/4 · 장소 검색을 시작합니다. 검색 서버 연결과 응답을 확인합니다.");
-let data=null,lastData=null,lastError=null;
+let data=null;
 const searchStarted=Date.now();
 const radii=[18000,35000,55000];
 for(const radius of radii){
