@@ -152,9 +152,10 @@ for(const d of payload.documents||[]){if(seen.has(d.id))continue;seen.add(d.id);
 }else{
 setStatus("2/4 · OpenStreetMap에서 관광지·식당·카페 후보를 검색합니다. 검색 범위를 단계적으로 넓힙니다.");
 let data=null,lastData=null,lastError=null;
+const searchStarted=Date.now();
 const radii=[30000,50000,80000];
 for(const radius of radii){
-  const q="[out:json][timeout:45];("+
+  const q="[out:json][timeout:25];("+
   "nwr(around:"+radius+","+lat+","+lon+")['name']['tourism'~'attraction|museum|viewpoint|zoo|aquarium|theme_park|gallery|artwork'];"+
   "nwr(around:"+radius+","+lat+","+lon+")['name']['historic'];"+
   "nwr(around:"+radius+","+lat+","+lon+")['name']['leisure'~'park|garden|nature_reserve'];"+
@@ -164,10 +165,12 @@ for(const radius of radii){
   ");out center tags 180;";
   data=null;
   for(const endpoint of ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"]){
+    const left=Math.max(0,48000-(Date.now()-searchStarted));
+    if(left<2500)break;
     try{
-      let res;
-      try{res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(q),signal:AbortSignal.timeout(35000)})}catch(postError){res=await fetch(endpoint+"?data="+encodeURIComponent(q),{signal:AbortSignal.timeout(35000)})}
-      if(!res.ok)throw new Error("장소 검색 서버 응답 "+res.status);
+      setStatus("2/4 · OpenStreetMap 검색 서버 연결 중 ("+(radius/1000)+"km, 제한시간 "+Math.ceil(left/1000)+"초)");
+      const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(q),signal:AbortSignal.timeout(Math.min(12000,left))});
+      if(!res.ok)throw new Error("HTTP "+res.status);
       data=await res.json();lastData=data;break
     }catch(e){lastError=e}
   }
@@ -188,7 +191,7 @@ for(const radius of radii){
     if(countA>=daysCount*2&&countF>=daysCount)break;
   }
 }
-if(!proxy&&!lastData)throw new Error("OpenStreetMap 장소 검색 서버에 연결하지 못했습니다. "+(lastError?.message||""));
+if(!proxy&&!lastData)throw new Error("OpenStreetMap 검색이 제한 시간 안에 응답하지 않았습니다. 마지막 오류: "+(lastError?.message||"응답 없음")+". 잠시 후 다시 시도해 주세요.");
 if(proxy&&!found.length)throw new Error("카카오 장소 검색은 연결됐지만 결과가 없습니다. Worker 주소와 검색 API 설정을 확인해 주세요.");
 
 const attractions=found.filter(x=>x.kind==="visit"),foods=found.filter(x=>x.kind==="food");
