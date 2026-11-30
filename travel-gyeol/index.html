@@ -12,7 +12,7 @@
 <section id="daily" class="hidden"><div class="panel"><div class="head"><h2>날짜별 일정</h2><span class="muted small">날짜를 선택하면 일정과 지도가 함께 바뀝니다.</span></div><div id="dayChips" class="chips"></div><div class="layout"><div class="panel" style="box-shadow:none"><div class="head"><h2 id="dailyTitle">날짜를 선택하세요</h2><button class="btn primary" id="addStopBtn">+ 일정 추가</button></div><div id="dailyStops" class="daylist"></div></div><div class="panel" style="box-shadow:none"><div class="head"><h2>선택 날짜 지도</h2></div><div id="mapDay" class="map"></div><div class="routeinfo" id="mapDayInfo">선택 날짜의 장소가 표시됩니다.</div></div></div></div></section>
 <section id="manage" class="hidden"><div class="two"><div class="panel"><div class="head"><h2>장소 목록</h2><button class="btn primary" id="addPlaceBtn">+ 장소 추가</button></div><div id="placeList"></div></div><div class="panel"><div class="head"><h2>숙소 관리</h2><button class="btn primary" id="addStayBtn">+ 숙소 추가</button></div><div id="stayList"></div><div class="notice">숙소는 체크인·체크아웃 날짜와 함께 관리됩니다. 날짜가 일정 범위에 들어가면 해당 숙소가 연결됩니다.</div></div></div></section>
 <section id="input" class="hidden"><div class="layout"><div class="panel"><div class="head"><h2>원하는 여행을 한 문장으로 입력하세요</h2></div><textarea id="rawInput" class="field" placeholder="예시)&#10;부산 12월 11일 출발&#10;14일 도착&#10;첫날 해운대 호텔&#10;둘째날 광안리 산책&#10;감천문화마을&#10;자갈치시장&#10;마지막날 국제시장"></textarea><div class="actions" style="margin-top:10px"><button class="btn primary" id="parseBtn">여행 일정 자동 만들기</button><button class="btn" id="autoPlanBtn">기본 정보로 다시 추천</button><button class="btn" id="sampleBtn">예시 넣기</button></div><p class="muted small">지역과 기간만 입력해도 됩니다. 여행 스타일·꼭 가고 싶은 곳·동행자·이동 방식까지 적으면 추천에 반영합니다. 실제 확인 가능한 장소를 바탕으로 날짜별 일정을 만들며, 확인되지 않은 평점·영업 여부·도로 이동시간은 임의로 표시하지 않습니다.</p><div id="autoStatus" class="notice" style="margin-top:10px">예: 강릉 2박 3일, 바다와 자연 중심으로 여유롭게. 맛집과 카페도 적절히 넣어줘.</div></div><div class="panel"><div class="head"><h2>여행 정보와 검색 설정</h2></div><div class="formgrid"><label>여행 제목<input id="titleInput" class="field" placeholder="예: 겨울 부산 여행"></label><label>지역<input id="regionInput" class="field" placeholder="예: 부산, 강릉, 전주"></label><label>출발일<input id="startInput" type="date" class="field"></label><label>도착일<input id="endInput" type="date" class="field"></label><label class="full">메모<textarea id="memoInput" class="field" rows="3" placeholder="교통, 준비물, 예약번호 등"></textarea></label></div><div class="actions" style="margin-top:12px"><button class="btn primary" id="applyInfo">여행 정보 적용</button></div><div class="notice" style="margin-top:12px">기본 장소 검색은 OpenStreetMap 데이터입니다. 카카오 장소 검색을 사용하려면 별도 Cloudflare Worker 프록시를 배포한 뒤 아래 주소를 저장하세요. 실제 도로 경로·실시간 이동시간은 아직 연결되지 않았습니다.</div><label style="display:block;margin-top:12px">카카오 장소 검색 프록시 주소<input id="kakaoProxyInput" class="field" placeholder="https://travel-gyeol-kakao.example.workers.dev" style="margin-top:5px"></label><button class="btn" id="saveProxyBtn" style="margin-top:8px">프록시 주소 저장</button><p class="muted small">API 키를 이 입력창이나 GitHub 코드에 넣지 마세요. 키는 Worker의 KAKAO_REST_API_KEY Secret에만 보관합니다.</p></div></div></section>
-<div class="footer">여행결 · 모바일 검색 개선판 2026.11.30-r3 · 일정 데이터는 이 기기의 브라우저에 저장됩니다. 중요한 여행은 JSON으로 내보내 백업하세요.</div></main><div id="modalRoot"></div><div id="toastRoot"></div>
+<div class="footer">여행결 · 로컬 일정 생성 지원판 2026.11.30-r4 · 일정 데이터는 이 기기의 브라우저에 저장됩니다. 중요한 여행은 JSON으로 내보내 백업하세요.</div></main><div id="modalRoot"></div><div id="toastRoot"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const $=id=>document.getElementById(id);let state={title:"",region:"",start:"",end:"",memo:"",days:[],stays:[],unassigned:[]};let selected=0,maps={},geoCache={};const palette=["#315fce","#16836a","#bd7625","#8856b8","#c14c62","#3989a5"];
@@ -120,6 +120,21 @@ $("startInput").value=start;$("endInput").value=end;
 if(region&&!$("titleInput").value.trim())$("titleInput").value=region+" 여행";
 return !!(region&&start&&end)
 }
+function localPlaceCatalog(region,raw){
+ const centers={"제주":[33.4996,126.5312],"제주도":[33.4996,126.5312],"강릉":[37.7519,128.8761],"부산":[35.1796,129.0756]};
+ const key=Object.keys(centers).find(k=>region.includes(k));if(!key)return [];
+ const p=(name,kind,lat,lon,area,note="")=>({id:uid(),name,kind,time:"",address:area||"",lat,lon,phone:"",placeUrl:"",category:kind==="food"?"음식점·카페":"관광명소",note:note||"앱 내장 기본 데이터 · 방문 전 위치와 운영 여부 확인",source:"로컬 기본 데이터"});
+ const db={
+ "제주":[p("함덕해수욕장","visit",33.5432,126.6693,"제주시 조천읍 함덕리"),p("성산일출봉","visit",33.4581,126.9426,"서귀포시 성산읍"),p("비자림","visit",33.4918,126.8092,"제주시 구좌읍"),p("사려니숲길","visit",33.4081,126.6268,"제주시 봉개동"),p("협재해수욕장","visit",33.3942,126.2390,"제주시 한림읍"),p("동문재래시장","visit",33.5116,126.5270,"제주시 관덕로"),p("용두암","visit",33.5161,126.5119,"제주시 용두암길"),p("주상절리대","visit",33.2377,126.4258,"서귀포시 중문동"),p("오설록 티뮤지엄","visit",33.3059,126.2895,"서귀포시 안덕면"),p("천지연폭포","visit",33.2449,126.5598,"서귀포시 천지동")],
+ "강릉":[p("경포해변","visit",37.8057,128.9070,"강릉시 안현동"),p("경포호","visit",37.7955,128.8960,"강릉시 저동"),p("오죽헌","visit",37.7812,128.8789,"강릉시 율곡로"),p("안목해변","visit",37.7725,128.9485,"강릉시 창해로"),p("정동진 해변","visit",37.6891,129.0343,"강릉시 강동면"),p("강문해변","visit",37.7898,128.9190,"강릉시 강문동")],
+ "부산":[p("해운대해수욕장","visit",35.1587,129.1604,"부산 해운대구"),p("광안리해수욕장","visit",35.1532,129.1187,"부산 수영구"),p("감천문화마을","visit",35.0975,129.0106,"부산 사하구"),p("태종대","visit",35.0520,129.0870,"부산 영도구"),p("용두산공원","visit",35.1014,129.0324,"부산 중구"),p("자갈치시장","visit",35.0966,129.0306,"부산 중구")]
+ };
+ const rows=(db[key]||[]).slice();
+ const stay=/리조트|호텔|펜션|숙소|게스트하우스|스테이|콘도/i,meta=/^(첫날|첫째|둘째|두번째|셋째|세번째|넷째|네번째|마지막날|마지막 날|\d+일차|출발|도착|귀가)/i,skip=/여행|일정|중심으로|여유롭게|적절히|고려해|추천해|넣어|싶어요|해주세요|부탁|동선|이동|휴식|맛집과|관광지와/i;
+ const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(x=>x.length>=2&&!stay.test(x)&&!meta.test(x)&&!skip.test(x));
+ for(const line of lines){const name=line.replace(/^[-•·]\s*/,"").trim();if(!name||rows.some(x=>x.name===name))continue;const kind=/(식당|해녀의집|해장국|스타벅스|스벅|카페|맛집|국수|횟집|고깃집|돈까스|스시|계절)/i.test(name)?"food":"visit";rows.push(p(name,kind,null,null,"","사용자 지정 장소 · 좌표와 영업 정보는 확인되지 않음"))}
+ return rows;
+}
 let travelPlanInFlight=false;
 async function fetchWithTimeout(url,options={},timeoutMs=8000){
  const controller=new AbortController();
@@ -148,7 +163,9 @@ if(!center){const key=Object.keys(regionCenters).find(k=>region.includes(k));if(
 if(!center)throw new Error("지역 좌표를 찾지 못했습니다. 시·군·구 단위로 입력하거나 네트워크 연결을 확인해 주세요.");
 const lat=center.lat,lon=center.lon,found=[];
 const proxy=($("kakaoProxyInput")?.value||localStorage.getItem("travelgyeol.kakaoProxy")||"").trim().replace(/\/+$/,"");
-if(proxy){
+const localSeed=localPlaceCatalog(region,rawPrompt);
+if(!proxy&&localSeed.length){found.push(...localSeed);setStatus("2/4 · 로컬 기본 데이터와 입력하신 장소 "+found.length+"곳을 불러왔습니다. 외부 검색 없이 일정 구성 중입니다.");}
+else if(proxy){
 setStatus("2/4 · 국내 장소 데이터에서 관광명소·음식점·카페를 검색하고 있습니다.");
 const cats=[{code:"AT4",kind:"visit",label:"관광명소"},{code:"FD6",kind:"food",label:"음식점"},{code:"CE7",kind:"food",label:"카페"}];
 const seen=new Set();
@@ -207,7 +224,7 @@ for(const radius of radii){
     if(countA>=daysCount*2&&countF>=daysCount)break;
   }
 }
-if(!proxy&&!lastData)throw new Error("장소 검색 서버에 연결하지 못했습니다. POST와 GET 방식으로 3개 서버를 확인했지만 응답이 없습니다. 마지막 오류: "+(lastError?.message||"응답 없음")+". 네트워크 또는 검색 서버 상태를 확인한 뒤 다시 시도해 주세요.");
+if(!proxy&&!lastData&&!found.length)throw new Error("로컬 기본 데이터가 없는 지역이며 외부 검색 서버에도 연결하지 못했습니다. 강릉·부산·제주 또는 인터넷 연결을 확인해 주세요. 마지막 오류: "+(lastError?.message||"응답 없음"));
 if(proxy&&!found.length)throw new Error("카카오 장소 검색은 연결됐지만 결과가 없습니다. Worker 주소와 검색 API 설정을 확인해 주세요.");
 
 const attractions=found.filter(x=>x.kind==="visit"),foods=found.filter(x=>x.kind==="food");
@@ -252,9 +269,9 @@ for(const line of promptLines){
  const checkout=state.days[Math.min(dayIndex+1,daysCount-1)].date;
  state.stays.push({id:uid(),name,checkin,checkout,address:"",source:"사용자 입력"});
 }
-const km=(p1,p2)=>{const rad=x=>x*Math.PI/180,dl=rad(p2.lat-p1.lat),dn=rad(p2.lon-p1.lon),v=Math.sin(dl/2)**2+Math.cos(rad(p1.lat))*Math.cos(rad(p2.lat))*Math.sin(dn/2)**2;return 6371*2*Math.atan2(Math.sqrt(v),Math.sqrt(1-v))};
+const km=(p1,p2)=>{if(!p1||!p2||!Number.isFinite(+p1.lat)||!Number.isFinite(+p1.lon)||!Number.isFinite(+p2.lat)||!Number.isFinite(+p2.lon))return 999;const rad=x=>x*Math.PI/180,dl=rad(p2.lat-p1.lat),dn=rad(p2.lon-p1.lon),v=Math.sin(dl/2)**2+Math.cos(rad(p1.lat))*Math.cos(rad(p2.lat))*Math.sin(dn/2)**2;return 6371*2*Math.atan2(Math.sqrt(v),Math.sqrt(1-v))};
 // 관광지 후보를 기준으로 날짜별 권역 중심을 정하고, 장소 수가 한쪽에 몰리지 않게 배분합니다.
-const seedPool=[...usedA,...usedF],anchors=[];
+const seedPool=[...usedA,...usedF].filter(x=>Number.isFinite(+x.lat)&&Number.isFinite(+x.lon)),anchors=[];
 if(seedPool.length){anchors.push(seedPool[0]);while(anchors.length<Math.min(daysCount,seedPool.length)){let best=null,bestDistance=-1;for(const candidate of seedPool){if(anchors.includes(candidate))continue;const nearest=Math.min(...anchors.map(anchor=>km(candidate,anchor)));if(nearest>bestDistance){best=candidate;bestDistance=nearest}}if(!best)break;anchors.push(best)}}
 while(anchors.length<daysCount)anchors.push({lat,lon});
 const allocate=(pool,limit)=>{const result=Array.from({length:daysCount},()=>[]),selected=pool.slice(0,limit*daysCount);selected.forEach((place,index)=>{let best=-1,bestScore=Infinity;for(let day=0;day<daysCount;day++){if(result[day].length>=limit)continue;const distance=km(anchors[day],place),load=result[day].length;const score=distance+load*0.8;if(score<bestScore){bestScore=score;best=day}}if(best>=0)result[best].push(place)});return result};
