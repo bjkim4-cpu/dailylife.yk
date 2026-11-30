@@ -120,9 +120,18 @@ $("startInput").value=start;$("endInput").value=end;
 if(region&&!$("titleInput").value.trim())$("titleInput").value=region+" 여행";
 return !!(region&&start&&end)
 }
+let travelPlanInFlight=false;
+async function fetchWithTimeout(url,options={},timeoutMs=8000){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),timeoutMs);
+ try{return await fetch(url,{...options,signal:controller.signal})}
+ finally{clearTimeout(timer)}
+}
 async function discoverAndBuild(){
+if(travelPlanInFlight)return;
+travelPlanInFlight=true;
 const status=$("autoStatus"),btn=$("autoPlanBtn"),primary=$("parseBtn"),rawPrompt=$("rawInput").value.trim();
-const setStatus=s=>status.textContent=s;
+const setStatus=s=>{status.textContent=s;};
 btn.disabled=true;primary.disabled=true;btn.textContent="일정 준비 중…";primary.textContent="일정 준비 중…";
 try{
 extractAutoPrompt();
@@ -134,7 +143,7 @@ if(daysCount>14)throw new Error("자동 추천은 14일 이내 여행을 지원�
 setStatus("1/4 · "+region+"의 위치를 확인하고 있습니다.");
 const regionCenters={"강릉":[37.7519,128.8761],"부산":[35.1796,129.0756],"서울":[37.5665,126.9780],"제주":[33.4996,126.5312],"제주도":[33.4996,126.5312],"속초":[38.2070,128.5918],"경주":[35.8562,129.2247],"전주":[35.8242,127.1480],"여수":[34.7604,127.6622],"대구":[35.8714,128.6014],"인천":[37.4563,126.7052],"춘천":[37.8813,127.7298],"양양":[38.0754,128.6190],"평창":[37.3705,128.3903],"통영":[34.8544,128.4331],"거제":[34.8806,128.6211],"남해":[34.8377,127.8925],"포항":[36.0190,129.3435],"군산":[35.9676,126.7369],"목포":[34.8118,126.3922],"순천":[34.9506,127.4872],"안동":[36.5684,128.7294],"수원":[37.2636,127.0286],"대전":[36.3504,127.3845],"광주":[35.1595,126.8526],"울산":[35.5384,129.3114],"원주":[37.3422,127.9202],"청주":[36.6424,127.4890],"천안":[36.8151,127.1139],"파주":[37.7600,126.7800],"가평":[37.8315,127.5095],"태안":[36.7456,126.2980]};
 let center=null;
-try{const geoRes=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&country=대한민국&q="+encodeURIComponent(region),{signal:AbortSignal.timeout(12000)});if(geoRes.ok){const geo=await geoRes.json();if(geo.length)center={lat:+geo[0].lat,lon:+geo[0].lon}}}catch(e){}
+try{const geoRes=await fetchWithTimeout("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&country=대한민국&q="+encodeURIComponent(region),{},7000);if(geoRes.ok){const geo=await geoRes.json();if(geo.length)center={lat:+geo[0].lat,lon:+geo[0].lon}}}catch(e){}
 if(!center){const key=Object.keys(regionCenters).find(k=>region.includes(k));if(key)center={lat:regionCenters[key][0],lon:regionCenters[key][1]}}
 if(!center)throw new Error("지역 좌표를 찾지 못했습니다. 시·군·구 단위로 입력하거나 네트워크 연결을 확인해 주세요.");
 const lat=center.lat,lon=center.lon,found=[];
@@ -165,7 +174,7 @@ for(const radius of radii){
   ");out center tags 180;";
   data=null;
   for(const endpoint of ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"]){
-    const left=Math.max(0,48000-(Date.now()-searchStarted));
+    const left=Math.max(0,30000-(Date.now()-searchStarted));
     if(left<2500)break;
     try{
       setStatus("2/4 · OpenStreetMap 검색 서버 연결 중 ("+(radius/1000)+"km, 제한시간 "+Math.ceil(left/1000)+"초)");
@@ -259,7 +268,7 @@ for(let i=0;i<daysCount;i++){
 }
 $("titleInput").value=state.title;$("regionInput").value=region;$("startInput").value=start;$("endInput").value=end;$("memoInput").value=state.memo;selected=0;render();saveLocal();setView("overview");
 setStatus("4/4 · 완료: 실제 검색된 관광지 "+usedA.length+"곳, 식당·카페 "+usedF.length+"곳을 "+daysCount+"일 일정 초안으로 배치했습니다. 데이터 출처: "+(proxy?"Kakao Local":"OpenStreetMap")+". 입력하신 여행 취향은 검색된 장소의 관련 정보가 있을 때 우선순위에 반영했습니다. 평점·리뷰 수·실시간 영업 여부·도로 이동시간은 확인되지 않아 표시하지 않습니다. 예약 및 방문 전 최신 정보를 확인해 주세요.");toast("지역 기반 일정 초안을 만들었습니다.");
-}catch(e){const message=e&&e.message?e.message:"알 수 없는 오류가 발생했습니다.";setStatus("일정 생성 실패 · "+message+"\n입력한 지역과 기간을 확인한 뒤 다시 시도해 주세요.");setView("input");toast("일정 생성 실패: "+message);setTimeout(()=>document.querySelector("#input")?.scrollIntoView({behavior:"smooth",block:"start"}),100)}finally{btn.disabled=false;primary.disabled=false;btn.textContent="기본 정보로 다시 추천";primary.textContent="여행 일정 자동 만들기"}
+}catch(e){const message=e&&e.message?e.message:"알 수 없는 오류가 발생했습니다.";setStatus("일정 생성 실패 · "+message+"\n입력한 지역과 기간을 확인한 뒤 다시 시도해 주세요.");setView("input");toast("일정 생성 실패: "+message);setTimeout(()=>document.querySelector("#input")?.scrollIntoView({behavior:"smooth",block:"start"}),100)}finally{travelPlanInFlight=false;btn.disabled=false;primary.disabled=false;btn.textContent="기본 정보로 다시 추천";primary.textContent="여행 일정 자동 만들기"}
 }
 $("autoPlanBtn").onclick=discoverAndBuild;
 $("saveProxyBtn").onclick=()=>{const v=$("kakaoProxyInput").value.trim().replace(/\/+$/,"");if(v&&!/^https:\/\//.test(v)){toast("https://로 시작하는 Worker 주소를 입력해 주세요.");return}localStorage.setItem("travelgyeol.kakaoProxy",v);toast(v?"카카오 프록시 주소를 저장했습니다.":"카카오 프록시 설정을 비웠습니다.")};
