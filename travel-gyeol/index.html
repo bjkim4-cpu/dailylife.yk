@@ -177,8 +177,8 @@ for(const radius of radii){
     const left=Math.max(0,30000-(Date.now()-searchStarted));
     if(left<2500)break;
     try{
-      setStatus("2/4 · OpenStreetMap 검색 서버 연결 중 ("+(radius/1000)+"km, 제한시간 "+Math.ceil(left/1000)+"초)");
-      const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(q),signal:AbortSignal.timeout(Math.min(12000,left))});
+      setStatus("2/4 · "+(radius/1000)+"km 범위에서 장소 검색 중 · 남은 시간 약 "+Math.ceil(left/1000)+"초");
+      const res=await fetchWithTimeout(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(q)},Math.min(8000,left));
       if(!res.ok)throw new Error("HTTP "+res.status);
       data=await res.json();lastData=data;break
     }catch(e){lastError=e}
