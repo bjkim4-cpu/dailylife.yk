@@ -1,0 +1,44 @@
+name: Deploy TravelGyeol to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "travel-gyeol/**"
+      - ".github/workflows/deploy-travel-gyeol.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Validate app files
+        run: |
+          test -s travel-gyeol/index.html
+          test -s travel-gyeol/manifest.webmanifest
+          test -s travel-gyeol/sw.js
+          test -s travel-gyeol/icon.svg
+          python -m json.tool travel-gyeol/manifest.webmanifest > /dev/null
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: travel-gyeol
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
