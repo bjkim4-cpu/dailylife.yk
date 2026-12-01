@@ -165,8 +165,8 @@ const lat=center.lat,lon=center.lon,found=[];
 const proxy=($("kakaoProxyInput")?.value||localStorage.getItem("travelgyeol.kakaoProxy")||"").trim().replace(/\/+$/,"");
 let lastData=null,lastError=null;
 const localSeed=localPlaceCatalog(region,rawPrompt);
-if(!proxy&&localSeed.length){found.push(...localSeed);setStatus("2/4 · 로컬 기본 데이터와 입력하신 장소 "+found.length+"곳을 불러왔습니다. 외부 검색 없이 일정 구성 중입니다.");}
-else if(proxy){
+if(!proxy&&localSeed.length){found.push(...localSeed);setStatus("2/4 · 앱 내장 기본 장소를 불러왔습니다. 식당·카페와 추가 관광지를 외부 장소 데이터에서 보완합니다.");}
+if(proxy){
 setStatus("2/4 · 국내 장소 데이터에서 관광명소·음식점·카페를 검색하고 있습니다.");
 const cats=[{code:"AT4",kind:"visit",label:"관광명소"},{code:"FD6",kind:"food",label:"음식점"},{code:"CE7",kind:"food",label:"카페"}];
 const seen=new Set();
@@ -225,7 +225,7 @@ for(const radius of radii){
     if(countA>=daysCount*2&&countF>=daysCount)break;
   }
 }
-if(!proxy&&!lastData&&!found.length)throw new Error("로컬 기본 데이터가 없는 지역이며 외부 검색 서버에도 연결하지 못했습니다. 강릉·부산·제주 또는 인터넷 연결을 확인해 주세요. 마지막 오류: "+(lastError?.message||"응답 없음"));
+if(!proxy&&!lastData&&(!found.length||!found.some(x=>x.kind==="food")))throw new Error("외부 장소 검색 서버에 연결하지 못했습니다. 내장 관광지는 일부 표시할 수 있지만 식당·카페를 확인하지 못해 완성 일정 생성을 중단했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요. 마지막 오류: "+(lastError?.message||"응답 없음"));
 if(proxy&&!found.length)throw new Error("카카오 장소 검색은 연결됐지만 결과가 없습니다. Worker 주소와 검색 API 설정을 확인해 주세요.");
 
 const attractions=found.filter(x=>x.kind==="visit"),foods=found.filter(x=>x.kind==="food");
